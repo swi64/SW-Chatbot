@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -421,7 +420,6 @@ html
       transform: scale(0.95);
     }
 
-    /* Neu designter, farblich auffälliger Mikrofon-Button unten links (gleicher Look wie der Senden-Button) */
     .round-btn.mic-btn-main {
       width: 52px;
       height: 82px;
@@ -675,10 +673,9 @@ html
       <div class="header-row-bottom">
         <button id="newChatBtn" class="icon-btn danger-action" type="button" title="Neuen Chat starten">＋ Neu</button>
         <button id="savedChatsModalBtn" class="icon-btn" type="button" title="Gespeicherte Chats verwalten">💾 Chats</button>
-        <!-- Bild-Anhängen Button wurde hier oben in die Aktionsleiste verschoben -->
         <button id="imgBtn" class="icon-btn" type="button" title="Bild anhängen">📎 Bild</button>
         <button id="autoSpeakBtn" class="icon-btn" type="button" title="Antworten automatisch vorlesen">🔇 Auto</button>
-        <button id="stopSpeakBtn" class="icon-btn" type="button" title="Vorlesen stoppen">⏹</button>
+        <!-- Stopp-Button oben in der Leiste wurde hier entfernt -->
         <button id="openSettingsBtn" class="icon-btn" type="button" title="Einstellungen">⚙️</button>
       </div>
     </header>
@@ -697,13 +694,11 @@ html
     </div>
 
     <footer>
-      <!-- Unten links ist jetzt nur noch das große, farbige Mikrofon platziert -->
       <div class="side-controls">
         <button id="micBtn" class="round-btn mic-btn-main" type="button" title="Spracheingabe (hängt Text an)">🎤</button>
         <input id="imgFileInput" type="file" accept="image/*" style="display:none" />
       </div>
       <div class="input-wrapper">
-        <!-- Textfeld ist nun komplett leer ohne Hilfetext -->
         <textarea id="promptInput" rows="3" placeholder=""></textarea>
         <button id="inputClearBtn" class="input-clear-btn" type="button" title="Eingabe löschen">✕</button>
       </div>
@@ -1906,7 +1901,6 @@ html
       renderHeader();
     };
 
-    document.getElementById("stopSpeakBtn").onclick = stopSpeaking;
     document.getElementById("openSettingsBtn").onclick = openSettings;
     document.getElementById("closeSettingsBtn").onclick = () => {
       applySettingsFromForm();
