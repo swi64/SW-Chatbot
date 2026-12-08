@@ -45,14 +45,11 @@
       background: var(--bg);
     }
 
-    /* Kopfzeile */
+    /* Schlanke Kopfzeile */
     header {
       background: linear-gradient(180deg, #182336 0%, var(--panel) 100%);
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      padding: 9px 12px;
       flex-shrink: 0;
     }
 
@@ -63,9 +60,15 @@
       gap: 8px;
     }
 
+    .brand-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     .brand {
       font-weight: 800;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       color: var(--accent);
       letter-spacing: 0.3px;
       white-space: nowrap;
@@ -80,12 +83,24 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .active-badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 16px;
+      margin-top: 1px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -93,8 +108,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
+      padding: 8px 11px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -116,7 +131,7 @@
       color: #e0f2fe;
     }
 
-    /* Provider-Umschalter */
+    /* Provider-Umschalter im Einstellungs-Menü */
     .provider-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -124,15 +139,15 @@
     }
 
     .prov-btn {
-      background: var(--panel-2);
+      background: var(--bg);
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 6px;
+      border-radius: 11px;
+      padding: 10px 6px;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      min-height: 40px;
+      min-height: 42px;
       transition: all 0.15s ease;
     }
 
@@ -141,37 +156,6 @@
       color: #ffffff;
       border-color: #60a5fa;
       box-shadow: 0 3px 12px rgba(37, 99, 235, 0.4);
-    }
-
-    /* Prompt-Slots */
-    .slot-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .slot-bar::-webkit-scrollbar { display: none; }
-
-    .slot-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-
-    .slot-btn.active {
-      border-color: var(--accent);
-      color: #e0f2fe;
-      background: rgba(56, 189, 248, 0.18);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
     }
 
     /* Statusbanner */
@@ -578,21 +562,16 @@
   <div class="app">
     <header>
       <div class="header-top">
-        <div class="brand"><span class="brand-dot"></span>SW-Chatbot</div>
+        <div class="brand-wrap">
+          <div class="brand"><span class="brand-dot"></span>SW-Chatbot</div>
+          <div id="activeBadge" class="active-badge">Gemini · Standard</div>
+        </div>
         <div class="header-actions">
           <button id="autoSpeakBtn" class="icon-btn" type="button" title="Antworten automatisch vorlesen">🔇 Auto</button>
           <button id="stopSpeakBtn" class="icon-btn" type="button" title="Vorlesen stoppen">⏹</button>
           <button id="openSettingsBtn" class="icon-btn" type="button" title="Einstellungen">⚙️</button>
         </div>
       </div>
-
-      <div class="provider-bar">
-        <button class="prov-btn" data-provider="gemini" type="button">Gemini</button>
-        <button class="prov-btn" data-provider="ollama" type="button">Ollama</button>
-        <button class="prov-btn" data-provider="custom" type="button">Eigene API</button>
-      </div>
-
-      <div id="slotBar" class="slot-bar"></div>
     </header>
 
     <div id="statusBar" class="status-bar"></div>
@@ -625,6 +604,31 @@
       <div class="modal-head">
         <h2>⚙️ SW-Chatbot Einstellungen</h2>
         <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <!-- Aktive KI & System-Prompt (aus der Kopfzeile hierher verlegt) -->
+      <div class="card">
+        <h3>🎯 Aktive KI & System-Prompt</h3>
+        <label>
+          Aktiven KI-Anbieter wählen
+          <div class="provider-bar">
+            <button class="prov-btn" data-provider="gemini" type="button">Gemini</button>
+            <button class="prov-btn" data-provider="ollama" type="button">Ollama</button>
+            <button class="prov-btn" data-provider="custom" type="button">Eigene API</button>
+          </div>
+        </label>
+        <label>
+          Aktiver System-Prompt Slot (1–5)
+          <select id="slotSelect"></select>
+        </label>
+        <label>
+          Slot-Name bearbeiten
+          <input id="slotNameInput" type="text" placeholder="z. B. Werkstatt-Helfer" />
+        </label>
+        <label>
+          System-Prompt Text bearbeiten
+          <textarea id="slotPromptInput" class="cfg-area" placeholder="Anweisung an die KI..."></textarea>
+        </label>
       </div>
 
       <!-- Sprachausgabe / Stimme -->
@@ -699,29 +703,6 @@
         </label>
       </div>
 
-      <!-- 5 System-Prompts -->
-      <div class="card">
-        <h3>🧠 System-Prompt Slots (1–5)</h3>
-        <label>
-          Slot zum Bearbeiten wählen
-          <select id="editSlotSelect">
-            <option value="0">Slot 1</option>
-            <option value="1">Slot 2</option>
-            <option value="2">Slot 3</option>
-            <option value="3">Slot 4</option>
-            <option value="4">Slot 5</option>
-          </select>
-        </label>
-        <label>
-          Slot-Name
-          <input id="slotNameInput" type="text" placeholder="z. B. Werkstatt-Helfer" />
-        </label>
-        <label>
-          System-Prompt Text
-          <textarea id="slotPromptInput" class="cfg-area" placeholder="Anweisung an die KI..."></textarea>
-        </label>
-      </div>
-
       <!-- Verbindungstest & Speicher -->
       <div class="card">
         <h3>🛠️ Test & Verwaltung</h3>
@@ -779,7 +760,7 @@
     let state = loadState();
     let activeSpeakBtn = null;
     let isSpeaking = false;
-    let pendingImage = null; // { mimeType, base64, dataUrl, name }
+    let pendingImage = null;
 
     function loadState() {
       try {
@@ -807,7 +788,6 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        // Falls zu viele große Bilder im Speicher liegen, älteste Bilder aus dem Verlauf ausdünnen
         try {
           const slimMessages = state.messages.map((m, i) => {
             if (i < state.messages.length - 6 && m.imageDataUrl) {
@@ -903,7 +883,6 @@
 
     document.getElementById("removeAttachBtn").onclick = clearPendingImage;
 
-    // Bilder auch direkt aus der Zwischenablage einfügen (Strg+V / Einfügen)
     document.getElementById("promptInput").addEventListener("paste", (e) => {
       const items = e.clipboardData?.items || [];
       for (const item of items) {
@@ -1051,28 +1030,36 @@
     window.addEventListener("beforeunload", stopSpeaking);
 
     /* ---------- UI Rendern ---------- */
-    function renderHeader() {
-      document.querySelectorAll(".prov-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.provider === state.activeProvider);
-      });
+    function getProviderLabel(prov) {
+      if (prov === "gemini") return "Gemini";
+      if (prov === "ollama") return "Ollama";
+      return "Eigene API";
+    }
 
+    function renderHeader() {
       const autoBtn = document.getElementById("autoSpeakBtn");
       autoBtn.classList.toggle("active", Boolean(state.autoSpeak));
       autoBtn.textContent = state.autoSpeak ? "🔊 Auto" : "🔇 Auto";
 
-      const slotBar = document.getElementById("slotBar");
-      slotBar.innerHTML = "";
+      const slotName = state.slots[state.activeSlot]?.name || `Slot ${state.activeSlot + 1}`;
+      document.getElementById("activeBadge").textContent = `${getProviderLabel(state.activeProvider)} · ${slotName}`;
+    }
+
+    function renderSlotDropdown() {
+      const select = document.getElementById("slotSelect");
+      select.innerHTML = "";
       state.slots.forEach((slot, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "slot-btn" + (idx === state.activeSlot ? " active" : "");
-        btn.textContent = `${idx + 1}: ${slot.name || "Slot " + (idx + 1)}`;
-        btn.onclick = () => {
-          state.activeSlot = idx;
-          saveState();
-          renderHeader();
-        };
-        slotBar.appendChild(btn);
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${idx + 1}: ${slot.name || "Slot " + (idx + 1)}`;
+        if (idx === state.activeSlot) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderProviderButtons() {
+      document.querySelectorAll(".prov-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.provider === state.activeProvider);
       });
     }
 
@@ -1097,7 +1084,7 @@
       if (state.messages.length === 0) {
         const welcome = document.createElement("div");
         welcome.className = "msg bot";
-        welcome.textContent = "Willkommen im SW-Chatbot! Wähle oben Gemini, Ollama oder Eigene API, hinterlege unter ⚙️ deinen Key und leg los.";
+        welcome.textContent = "Willkommen im SW-Chatbot! Unter ⚙️ wählst du KI-Anbieter, System-Prompt, Stimme und API-Key – oder schreib direkt los.";
         list.appendChild(welcome);
         return;
       }
@@ -1436,6 +1423,12 @@
     /* ---------- Einstellungen ---------- */
     function openSettings() {
       populateVoices();
+      renderProviderButtons();
+      renderSlotDropdown();
+
+      document.getElementById("slotNameInput").value = state.slots[state.activeSlot].name;
+      document.getElementById("slotPromptInput").value = state.slots[state.activeSlot].prompt;
+
       document.getElementById("ttsVoiceSelect").value = state.tts.voiceURI || "";
       document.getElementById("ttsRate").value = state.tts.rate;
       document.getElementById("ttsRateVal").textContent = Number(state.tts.rate).toFixed(2) + "×";
@@ -1452,15 +1445,16 @@
       document.getElementById("customKey").value = state.custom.apiKey;
       document.getElementById("customModel").value = state.custom.model;
 
-      const editIdx = Number(document.getElementById("editSlotSelect").value) || 0;
-      document.getElementById("slotNameInput").value = state.slots[editIdx].name;
-      document.getElementById("slotPromptInput").value = state.slots[editIdx].prompt;
-
       document.getElementById("testOutput").classList.remove("show");
       document.getElementById("settingsModal").classList.add("open");
     }
 
     function applySettingsFromForm() {
+      const idx = Number(document.getElementById("slotSelect").value) || 0;
+      state.activeSlot = idx;
+      state.slots[idx].name = document.getElementById("slotNameInput").value.trim() || `Slot ${idx + 1}`;
+      state.slots[idx].prompt = document.getElementById("slotPromptInput").value;
+
       state.tts.voiceURI = document.getElementById("ttsVoiceSelect").value;
       state.tts.rate = parseFloat(document.getElementById("ttsRate").value) || 1.0;
       state.tts.pitch = parseFloat(document.getElementById("ttsPitch").value) || 1.0;
@@ -1475,18 +1469,24 @@
       state.custom.apiKey = document.getElementById("customKey").value.trim();
       state.custom.model = document.getElementById("customModel").value.trim();
 
-      const editIdx = Number(document.getElementById("editSlotSelect").value) || 0;
-      state.slots[editIdx].name = document.getElementById("slotNameInput").value.trim() || `Slot ${editIdx + 1}`;
-      state.slots[editIdx].prompt = document.getElementById("slotPromptInput").value;
-
       saveState();
+      renderSlotDropdown();
       renderHeader();
     }
 
-    document.getElementById("editSlotSelect").onchange = (e) => {
-      const idx = Number(e.target.value) || 0;
-      document.getElementById("slotNameInput").value = state.slots[idx].name;
-      document.getElementById("slotPromptInput").value = state.slots[idx].prompt;
+    document.getElementById("slotSelect").onchange = (e) => {
+      // Vorherigen Slot-Stand sichern, dann auf neu gewählten aktiven Slot wechseln
+      const prevIdx = state.activeSlot;
+      state.slots[prevIdx].name = document.getElementById("slotNameInput").value.trim() || `Slot ${prevIdx + 1}`;
+      state.slots[prevIdx].prompt = document.getElementById("slotPromptInput").value;
+
+      const newIdx = Number(e.target.value) || 0;
+      state.activeSlot = newIdx;
+      document.getElementById("slotNameInput").value = state.slots[newIdx].name;
+      document.getElementById("slotPromptInput").value = state.slots[newIdx].prompt;
+      saveState();
+      renderSlotDropdown();
+      renderHeader();
     };
 
     document.getElementById("ttsRate").oninput = (e) => {
@@ -1585,6 +1585,7 @@
       btn.onclick = () => {
         state.activeProvider = btn.dataset.provider;
         saveState();
+        renderProviderButtons();
         renderHeader();
       };
     });
@@ -1599,6 +1600,7 @@
     document.getElementById("stopSpeakBtn").onclick = stopSpeaking;
     document.getElementById("openSettingsBtn").onclick = openSettings;
     document.getElementById("closeSettingsBtn").onclick = () => {
+      applySettingsFromForm();
       document.getElementById("settingsModal").classList.remove("open");
     };
 
