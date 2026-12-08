@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>KI-Zentrale Mobil</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --bg-user: #1d4ed8;
+      --bg-ai: #172033;
+      --border: #2b3a55;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 14px;
+      --font-size-base: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--font-size-base);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Kopfzeile */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .provider-switcher {
+      display: flex;
+      flex: 1;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      max-width: 340px;
+    }
+
+    .provider-btn {
+      flex: 1;
+      min-height: 36px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .provider-btn.active {
+      background: var(--accent);
+      color: #061322;
+    }
+
+    /* Info-Leiste für aktiven Prompt, Status & Chat */
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(17, 24, 39, 0.85);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .chat-title-label {
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prompt-badge {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-status {
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .live-status.visible {
+      display: block;
+    }
+
+    .live-status.err {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.18);
+      border-bottom-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* Chat-Verlauf */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 420px;
+      padding: 24px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--text-main);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 92%;
+      gap: 5px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      max-width: 96%;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .msg.user .msg-meta {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      line-height: 1.5;
+      word-break: break-word;
+      font-size: 15px;
+    }
+
+    .msg.user .bubble {
+      background: var(--bg-user);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+
+    .msg.assistant .bubble {
+      background: var(--bg-ai);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.error .bubble {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      white-space: pre-wrap;
+    }
+
+    .bubble p {
+      margin: 0 0 8px;
+    }
+
+    .bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble pre {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    .copy-btn {
+      align-self: flex-start;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .copy-btn:active {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    /* Eingabeleiste unten */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #promptInput {
+      flex: 1;
+      min-height: 48px;
+      max-height: 140px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.35;
+      resize: none;
+    }
+
+    #promptInput:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .action-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      border: none;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #micBtn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    #micBtn.listening {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    #sendBtn {
+      background: var(--accent);
+      color: #061322;
+    }
+
+    #sendBtn.stop-mode {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Schubladen / Modals */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 30;
+      display: none;
+    }
+
+    .backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(86vw, 340px);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .chat-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .chat-item-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .drawer-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 12px;
+      margin: auto;
+      max-width: 640px;
+      max-height: 92dvh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea.field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    textarea.field {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .slot-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .slot-tab {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .slot-tab.active {
+      background: var(--accent);
+      color: #061322;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061322;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .status-note {
+      font-size: 13px;
+      min-height: 18px;
+      color: var(--text-muted);
+    }
+
+    .status-note.ok { color: var(--success); }
+    .status-note.err { color: var(--danger); }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="icon-btn" id="openDrawerBtn" title="Chats">☰</button>
+
+    <div class="provider-switcher" role="group" aria-label="KI-Anbieter wechseln">
+      <button class="provider-btn" data-provider="gemini">Gemini</button>
+      <button class="provider-btn" data-provider="ollama">Ollama</button>
+      <button class="provider-btn" data-provider="custom">Eigene API</button>
+    </div>
+
+    <button class="icon-btn" id="openSettingsBtn" title="Einstellungen">⚙️</button>
+  </header>
+
+  <div class="subbar">
+    <span class="chat-title-label" id="currentChatTitle">Neuer Chat</span>
+    <button class="prompt-badge" id="quickPromptBtn" title="System-Prompt wechseln">Prompt: —</button>
+  </div>
+
+  <div class="live-status" id="liveStatus"></div>
+
+  <main id="chatContainer"></main>
+
+  <footer>
+    <button class="action-btn" id="micBtn" title="Spracheingabe">🎤</button>
+    <textarea id="promptInput" rows="1" placeholder="Nachricht eingeben oder sprechen..."></textarea>
+    <button class="action-btn" id="sendBtn" title="Senden">➤</button>
+  </footer>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<!-- Chat-Verwaltung Schublade -->
+<aside class="drawer" id="chatDrawer">
+  <div class="drawer-header">
+    <strong>Chats</strong>
+    <button class="btn-primary" id="newChatBtn">+ Neu</button>
+  </div>
+  <div class="drawer-list" id="chatList"></div>
+  <div class="drawer-footer">
+    <button class="btn-secondary" id="exportMdBtn">Chat .md</button>
+    <button class="btn-secondary" id="exportJsonBtn">Backup .json</button>
+    <button class="btn-secondary" id="importJsonBtn" style="grid-column: span 2;">Backup importieren</button>
+    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+  </div>
+</aside>
+
+<!-- Einstellungs-Modal -->
+<section class="modal" id="settingsModal" aria-label="Einstellungen">
+  <div class="modal-header">
+    <strong>Einstellungen &amp; KI-Profile</strong>
+    <button class="icon-btn" id="closeSettingsBtn">✕</button>
+  </div>
+  <div class="modal-body">
+    <!-- 5 System-Prompt-Slots -->
+    <div class="section-box">
+      <h3 class="section-title">System-Prompts (5 Slots)</h3>
+      <div class="slot-tabs" id="promptSlotTabs"></div>
+      <label>
+        Slot-Name
+        <input type="text" id="slotNameInput" placeholder="z. B. App Inventor, Python, Werkstatt" />
+      </label>
+      <label>
+        System-Prompt-Anweisung
+        <textarea class="field" id="slotTextInput" placeholder="Was soll die KI in diesem Modus beachten?"></textarea>
+      </label>
+      <div class="btn-row">
+        <button class="btn-primary" id="saveSlotBtn">Slot speichern &amp; aktivieren</button>
+      </div>
+    </div>
+
+    <!-- Gemini -->
+    <div class="section-box">
+      <h3 class="section-title">Gemini API</h3>
+      <label>
+        API-Key
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" />
+      </label>
+      <label>
+        Modell
+        <input type="text" id="geminiModelInput" placeholder="gemini-2.5-flash" />
+      </label>
+    </div>
+
+    <!-- Ollama -->
+    <div class="section-box">
+      <h3 class="section-title">Ollama (Lokal / Heimnetz)</h3>
+      <label>
+        Server-URL
+        <input type="text" id="ollamaUrlInput" placeholder="http://192.168.1.50:11434" />
+      </label>
+      <label>
+        Modellname
+        <input type="text" id="ollamaModelInput" placeholder="llama3.2:3b" />
+      </label>
+    </div>
+
+    <!-- Freies Feld für eigene / andere OpenAI-kompatible API -->
+    <div class="section-box">
+      <h3 class="section-title">Eigene API (frei ausfüllbar)</h3>
+      <label>
+        Endpoint / Base-URL
+        <input type="text" id="customUrlInput" placeholder="URL eintragen..." />
+      </label>
+      <label>
+        API-Key (optional)
+        <input type="password" id="customKeyInput" placeholder="Key eintragen..." autocomplete="off" />
+      </label>
+      <label>
+        Modellname
+        <input type="text" id="customModelInput" placeholder="Modellname eintragen..." />
+      </label>
+    </div>
+
+    <!-- Verlauf & Verbindungstest -->
+    <div class="section-box">
+      <h3 class="section-title">Verlauf &amp; Verbindung</h3>
+      <label>
+        Kontext-Nachrichten pro Anfrage
+        <select id="contextLimitSelect">
+          <option value="10">Letzte 10 Nachrichten</option>
+          <option value="20">Letzte 20 Nachrichten</option>
+          <option value="40">Letzte 40 Nachrichten</option>
+          <option value="999">Kompletter Chat-Verlauf</option>
+        </select>
+      </label>
+      <div class="btn-row">
+        <button class="btn-secondary" id="testConnBtn">Aktive KI testen</button>
+      </div>
+      <div class="status-note" id="connStatusNote"></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-primary" id="saveAllSettingsBtn">Alles speichern</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const STORAGE_KEY = "sw_ki_zentrale_v1";
+
+  const defaultData = () => {
+    const firstChatId = "chat_" + Date.now();
+    return {
+      activeProvider: "gemini",
+      activePromptSlot: 0,
+      contextLimit: 20,
+      promptSlots: [
+        {
+          name: "Standard",
+          text: "Du bist ein hilfsbereiter, direkter Assistent. Antworte klar, praxisnah und per Du."
+        },
+        {
+          name: "App Inventor",
+          text: "Du hilfst bei MIT App Inventor. Erkläre Komponenten, Ereignisse, Blöcke und JSON-/Web-Aufrufe klar und nachvollziehbar."
+        },
+        {
+          name: "Python",
+          text: "Du hilfst bei Python-Skripten und Desktop-/Automatisierungstools. Gib sauberen, gut strukturierten Code und erkläre wichtige Schritte kurz."
+        },
+        {
+          name: "Werkstatt",
+          text: "Antworte kurz, pragmatisch und techniknah wie in einer Werkstatt – ohne unnötiges Füllwerk."
+        },
+        {
+          name: "Ideen & Text",
+          text: "Hilf beim Brainstorming, Strukturieren von Texten und schnellen Vergleichen mit klaren Stichpunkten."
+        }
+      ],
+      providers: {
+        gemini: {
+          apiKey: "",
+          model: "gemini-2.5-flash"
+        },
+        ollama: {
+          baseUrl: "http://localhost:11434",
+          model: "llama3.2:3b"
+        },
+        custom: {
+          baseUrl: "",
+          apiKey: "",
+          model: ""
+        }
+      },
+      activeChatId: firstChatId,
+      chats: [
+        {
+          id: firstChatId,
+          title: "Neuer Chat",
+          messages: []
+        }
+      ]
+    };
+  };
+
+  let state = loadState();
+  let editingSlotIndex = state.activePromptSlot || 0;
+  let activeAbortController = null;
+  let isGenerating = false;
+
+  // DOM-Referenzen
+  const chatContainer = document.getElementById("chatContainer");
+  const promptInput = document.getElementById("promptInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const micBtn = document.getElementById("micBtn");
+  const currentChatTitle = document.getElementById("currentChatTitle");
+  const quickPromptBtn = document.getElementById("quickPromptBtn");
+  const liveStatus = document.getElementById("liveStatus");
+  const backdrop = document.getElementById("backdrop");
+  const chatDrawer = document.getElementById("chatDrawer");
+  const chatList = document.getElementById("chatList");
+  const settingsModal = document.getElementById("settingsModal");
+  const connStatusNote = document.getElementById("connStatusNote");
+
+  function setLiveStatus(msg, isErr = false, autoHideMs = 0) {
+    if (!msg) {
+      liveStatus.textContent = "";
+      liveStatus.className = "live-status";
+      return;
+    }
+    liveStatus.textContent = msg;
+    liveStatus.className = "live-status visible" + (isErr ? " err" : "");
+    if (autoHideMs > 0) {
+      setTimeout(() => {
+        if (liveStatus.textContent === msg) setLiveStatus("");
+      }, autoHideMs);
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultData();
+      const parsed = JSON.parse(raw);
+      const base = defaultData();
+      const mergedCustom = {
+        ...base.providers.custom,
+        ...(parsed.providers?.custom || parsed.providers?.hermes || {})
+      };
+      return {
+        ...base,
+        ...parsed,
+        activeProvider: parsed.activeProvider === "hermes" ? "custom" : (parsed.activeProvider || "gemini"),
+        promptSlots: Array.isArray(parsed.promptSlots) && parsed.promptSlots.length === 5
+          ? parsed.promptSlots
+          : base.promptSlots,
+        providers: {
+          gemini: { ...base.providers.gemini, ...(parsed.providers?.gemini || {}) },
+          ollama: { ...base.providers.ollama, ...(parsed.providers?.ollama || {}) },
+          custom: mergedCustom
+        },
+        chats: Array.isArray(parsed.chats) && parsed.chats.length > 0
+          ? parsed.chats
+          : base.chats
+      };
+    } catch {
+      return defaultData();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error("Speichern fehlgeschlagen:", e);
+    }
+  }
+
+  function getActiveChat() {
+    let chat = state.chats.find(c => c.id === state.activeChatId);
+    if (!chat) {
+      chat = state.chats[0];
+      state.activeChatId = chat.id;
+    }
+    return chat;
+  }
+
+  function getActivePromptSlot() {
+    return state.promptSlots[state.activePromptSlot] || state.promptSlots[0];
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatAssistantMarkdown(text) {
+    const parts = String(text).split("```");
+    let html = "";
+
+    parts.forEach((part, idx) => {
+      if (idx % 2 === 1) {
+        const lines = part.split("\n");
+        if (lines.length > 1 && /^[a-zA-Z0-9_-]+$/.test(lines[0].trim())) {
+          lines.shift();
+        }
+        const codeBody = escapeHtml(lines.join("\n").trim());
+        html += `<pre><code>${codeBody}</code></pre>`;
+      } else {
+        const blocks = part.split(/\n{2,}/);
+        blocks.forEach(block => {
+          const trimmed = block.trim();
+          if (!trimmed) return;
+          let formatted = escapeHtml(trimmed)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\n/g, "<br>");
+          html += `<p>${formatted}</p>`;
+        });
+      }
+    });
+
+    return html || `<p>${escapeHtml(text)}</p>`;
+  }
+
+  function renderHeaderAndBar() {
+    document.querySelectorAll(".provider-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.provider === state.activeProvider);
+    });
+
+    const chat = getActiveChat();
+    currentChatTitle.textContent = chat.title || "Neuer Chat";
+
+    const slot = getActivePromptSlot();
+    quickPromptBtn.textContent = `Prompt: ${slot.name || "Slot " + (state.activePromptSlot + 1)}`;
+  }
+
+  function renderChat() {
+    renderHeaderAndBar();
+    const chat = getActiveChat();
+    chatContainer.innerHTML = "";
+
+    if (!chat.messages || chat.messages.length === 0) {
+      const slot = getActivePromptSlot();
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = `
+        <h2>Bereit</h2>
+        <p>Aktive KI: <strong>${escapeHtml(state.activeProvider.toUpperCase())}</strong> · Prompt: <strong>${escapeHtml(slot.name)}</strong></p>
+        <p>Tippe unten eine Frage ein oder nutze das Mikrofon.</p>
+      `;
+      chatContainer.appendChild(empty);
+      return;
+    }
+
+    chat.messages.forEach(msg => {
+      const wrapper = document.createElement("div");
+      const roleClass = msg.role === "user" ? "user" : (msg.isError ? "assistant error" : "assistant");
+      wrapper.className = `msg ${roleClass}`;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = msg.role === "user"
+        ? "Du"
+        : (msg.providerLabel || state.activeProvider.toUpperCase());
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      if (msg.role === "user" || msg.isError) {
+        bubble.textContent = msg.content;
+      } else {
+        bubble.innerHTML = formatAssistantMarkdown(msg.content);
+      }
+
+      wrapper.appendChild(meta);
+      wrapper.appendChild(bubble);
+
+      if (msg.role === "assistant" && !msg.isError && msg.content) {
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Kopieren";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(msg.content);
+            copyBtn.textContent = "Kopiert ✓";
+            setTimeout(() => { copyBtn.textContent = "Kopieren"; }, 1400);
+          } catch {
+            copyBtn.textContent = "Nicht möglich";
+          }
+        });
+        wrapper.appendChild(copyBtn);
+      }
+
+      chatContainer.appendChild(wrapper);
+    });
+
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  function renderChatList() {
+    chatList.innerHTML = "";
+    state.chats.forEach(chat => {
+      const item = document.createElement("div");
+      item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "chat-item-name";
+      nameSpan.textContent = chat.title || "Chat";
+      nameSpan.addEventListener("click", () => {
+        state.activeChatId = chat.id;
+        saveState();
+        renderChat();
+        renderChatList();
+        closeOverlays();
+      });
+
+      const renameBtn = document.createElement("button");
+      renameBtn.className = "mini-btn";
+      renameBtn.textContent = "✎";
+      renameBtn.title = "Umbenennen";
+      renameBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        const nextName = prompt("Neuer Chat-Name:", chat.title || "");
+        if (nextName !== null && nextName.trim()) {
+          chat.title = nextName.trim();
+          saveState();
+          renderChat();
+          renderChatList();
+        }
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "mini-btn";
+      delBtn.textContent = "🗑";
+      delBtn.title = "Löschen";
+      delBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (state.chats.length === 1) {
+          chat.title = "Neuer Chat";
+          chat.messages = [];
+        } else {
+          state.chats = state.chats.filter(c => c.id !== chat.id);
+          if (state.activeChatId === chat.id) {
+            state.activeChatId = state.chats[0].id;
+          }
+        }
+        saveState();
+        renderChat();
+        renderChatList();
+      });
+
+      item.appendChild(nameSpan);
+      item.appendChild(renameBtn);
+      item.appendChild(delBtn);
+      chatList.appendChild(item);
+    });
+  }
+
+  function closeOverlays() {
+    backdrop.classList.remove("open");
+    chatDrawer.classList.remove("open");
+    settingsModal.classList.remove("open");
+  }
+
+  function openDrawer() {
+    closeOverlays();
+    renderChatList();
+    backdrop.classList.add("open");
+    chatDrawer.classList.add("open");
+  }
+
+  function openSettings() {
+    closeOverlays();
+    editingSlotIndex = state.activePromptSlot || 0;
+    fillSettingsForm();
+    connStatusNote.textContent = "";
+    connStatusNote.className = "status-note";
+    backdrop.classList.add("open");
+    settingsModal.classList.add("open");
+  }
+
+  function fillSettingsForm() {
+    renderSlotTabs();
+    const slot = state.promptSlots[editingSlotIndex];
+    document.getElementById("slotNameInput").value = slot.name || "";
+    document.getElementById("slotTextInput").value = slot.text || "";
+
+    document.getElementById("geminiKeyInput").value = state.providers.gemini.apiKey || "";
+    document.getElementById("geminiModelInput").value = state.providers.gemini.model || "gemini-2.5-flash";
+
+    document.getElementById("ollamaUrlInput").value = state.providers.ollama.baseUrl || "http://localhost:11434";
+    document.getElementById("ollamaModelInput").value = state.providers.ollama.model || "llama3.2:3b";
+
+    document.getElementById("customUrlInput").value = state.providers.custom.baseUrl || "";
+    document.getElementById("customKeyInput").value = state.providers.custom.apiKey || "";
+    document.getElementById("customModelInput").value = state.providers.custom.model || "";
+
+    document.getElementById("contextLimitSelect").value = String(state.contextLimit || 20);
+  }
+
+  function renderSlotTabs() {
+    const tabsEl = document.getElementById("promptSlotTabs");
+    tabsEl.innerHTML = "";
+    state.promptSlots.forEach((slot, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot-tab" + (idx === editingSlotIndex ? " active" : "");
+      const mark = idx === state.activePromptSlot ? "● " : "";
+      btn.textContent = mark + (slot.name || `Slot ${idx + 1}`);
+      btn.addEventListener("click", () => {
+        state.promptSlots[editingSlotIndex].name = document.getElementById("slotNameInput").value.trim() || `Slot ${editingSlotIndex + 1}`;
+        state.promptSlots[editingSlotIndex].text = document.getElementById("slotTextInput").value;
+        editingSlotIndex = idx;
+        fillSettingsForm();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function readProviderInputsFromModal() {
+    state.providers.gemini.apiKey = document.getElementById("geminiKeyInput").value.trim();
+    state.providers.gemini.model = document.getElementById("geminiModelInput").value.trim() || "gemini-2.5-flash";
+
+    state.providers.ollama.baseUrl = document.getElementById("ollamaUrlInput").value.trim().replace(/\/+$/, "");
+    state.providers.ollama.model = document.getElementById("ollamaModelInput").value.trim() || "llama3.2:3b";
+
+    state.providers.custom.baseUrl = document.getElementById("customUrlInput").value.trim().replace(/\/+$/, "");
+    state.providers.custom.apiKey = document.getElementById("customKeyInput").value.trim();
+    state.providers.custom.model = document.getElementById("customModelInput").value.trim();
+
+    state.contextLimit = parseInt(document.getElementById("contextLimitSelect").value, 10) || 20;
+  }
+
+  // KI-Anfragen
+  async function callGemini(historyMessages, systemPrompt, signal) {
+    const cfg = state.providers.gemini;
+    if (!cfg.apiKey) {
+      throw new Error("Kein Gemini-API-Key hinterlegt. Bitte unter Einstellungen (⚙️) eintragen.");
+    }
+    const model = cfg.model || "gemini-2.5-flash";
+    const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+
+    const contents = historyMessages.map(m => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: m.content }]
+    }));
+
+    const body = { contents };
+    if (systemPrompt && systemPrompt.trim()) {
+      body.systemInstruction = { parts: [{ text: systemPrompt.trim() }] };
+    }
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Gemini HTTP-Fehler ${res.status}`);
+    }
+
+    const text = data?.candidates?.[0]?.content?.parts
+      ?.map(p => p.text || "")
+      .join("") || "";
+
+    if (!text) {
+      throw new Error("Leere Antwort von Gemini erhalten.");
+    }
+    return text.trim();
+  }
+
+  async function callOllama(historyMessages, systemPrompt, signal) {
+    const cfg = state.providers.ollama;
+    const baseUrl = (cfg.baseUrl || "http://localhost:11434").replace(/\/+$/, "");
+    const model = cfg.model || "llama3.2:3b";
+
+    const messages = [];
+    if (systemPrompt && systemPrompt.trim()) {
+      messages.push({ role: "system", content: systemPrompt.trim() });
+    }
+    historyMessages.forEach(m => {
+      messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.content });
+    });
+
+    const res = await fetch(`${baseUrl}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages,
+        stream: false
+      }),
+      signal
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || `Ollama HTTP-Fehler ${res.status}`);
+    }
+
+    const text = data?.message?.content || "";
+    if (!text) {
+      throw new Error("Leere Antwort von Ollama erhalten.");
+    }
+    return text.trim();
+  }
+
+  async function callCustomApi(historyMessages, systemPrompt, signal) {
+    const cfg = state.providers.custom;
+    if (!cfg.baseUrl) {
+      throw new Error("Keine Endpoint-URL für 'Eigene API' unter Einstellungen (⚙️) eingetragen.");
+    }
+    const baseUrl = cfg.baseUrl.replace(/\/+$/, "");
+    const endpoint = baseUrl.endsWith("/chat/completions")
+      ? baseUrl
+      : `${baseUrl}/chat/completions`;
+
+    const messages = [];
+    if (systemPrompt && systemPrompt.trim()) {
+      messages.push({ role: "system", content: systemPrompt.trim() });
+    }
+    historyMessages.forEach(m => {
+      messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.content });
+    });
+
+    const headers = { "Content-Type": "application/json" };
+    if (cfg.apiKey) {
+      headers["Authorization"] = `Bearer ${cfg.apiKey}`;
+    }
+
+    const payload = { messages };
+    if (cfg.model) {
+      payload.model = cfg.model;
+    }
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      signal
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `API HTTP-Fehler ${res.status}`);
+    }
+
+    const text = data?.choices?.[0]?.message?.content || "";
+    if (!text) {
+      throw new Error("Leere Antwort vom Endpoint erhalten.");
+    }
+    return text.trim();
+  }
+
+  async function generateReply(historyMessages, systemPrompt, signal) {
+    if (state.activeProvider === "gemini") {
+      return callGemini(historyMessages, systemPrompt, signal);
+    }
+    if (state.activeProvider === "ollama") {
+      return callOllama(historyMessages, systemPrompt, signal);
+    }
+    return callCustomApi(historyMessages, systemPrompt, signal);
+  }
+
+  function setGeneratingState(generating) {
+    isGenerating = generating;
+    if (generating) {
+      sendBtn.textContent = "■";
+      sendBtn.title = "Abbrechen";
+      sendBtn.classList.add("stop-mode");
+    } else {
+      sendBtn.textContent = "➤";
+      sendBtn.title = "Senden";
+      sendBtn.classList.remove("stop-mode");
+      activeAbortController = null;
+    }
+  }
+
+  async function handleSend() {
+    if (isGenerating) {
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+      return;
+    }
+
+    const text = promptInput.value.trim();
+    if (!text) return;
+
+    const chat = getActiveChat();
+    if (chat.messages.length === 0 && (!chat.title || chat.title === "Neuer Chat")) {
+      chat.title = text.slice(0, 28) + (text.length > 28 ? "…" : "");
+    }
+
+    chat.messages.push({
+      role: "user",
+      content: text,
+      ts: Date.now()
+    });
+
+    promptInput.value = "";
+    promptInput.style.height = "auto";
+    saveState();
+    renderChat();
+
+    const limit = state.contextLimit || 20;
+    const contextSlice = chat.messages
+      .filter(m => !m.isError)
+      .slice(-limit);
+
+    const systemPrompt = getActivePromptSlot().text || "";
+    const providerSnapshot = state.activeProvider;
+
+    activeAbortController = new AbortController();
+    setGeneratingState(true);
+
+    try {
+      const reply = await generateReply(contextSlice, systemPrompt, activeAbortController.signal);
+      chat.messages.push({
+        role: "assistant",
+        content: reply,
+        providerLabel: providerSnapshot.toUpperCase(),
+        ts: Date.now()
+      });
+    } catch (err) {
+      const isAbort = err && err.name === "AbortError";
+      chat.messages.push({
+        role: "assistant",
+        content: isAbort
+          ? "Anfrage abgebrochen."
+          : `Fehler (${providerSnapshot.toUpperCase()}): ${err.message || err}`,
+        providerLabel: providerSnapshot.toUpperCase(),
+        isError: true,
+        ts: Date.now()
+      });
+    } finally {
+      setGeneratingState(false);
+      saveState();
+      renderChat();
+    }
+  }
+
+  // Spracheingabe (Web Speech API) mit klarem Fehler-Feedback
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+
+  if (SpeechRecognition) {
+    try {
+      recognition = new SpeechRecognition();
+      recognition.lang = "de-DE";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        setLiveStatus("Mikrofon aktiv – bitte sprechen...", false, 0);
+      };
+
+      recognition.onresult = event => {
+        const transcript = event.results?.[0]?.[0]?.transcript || "";
+        if (transcript) {
+          promptInput.value = promptInput.value
+            ? `${promptInput.value.trim()} ${transcript}`
+            : transcript;
+          promptInput.dispatchEvent(new Event("input"));
+          promptInput.focus();
+          setLiveStatus("Text übernommen.", false, 2000);
+        }
+      };
+
+      recognition.onerror = event => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        const code = event?.error || "unbekannt";
+        const hints = {
+          "not-allowed": "Mikrofon-Zugriff blockiert – bitte Browser-Berechtigung erlauben.",
+          "service-not-allowed": "Sprachdienst nicht erlaubt – oft nur über HTTPS oder Chrome verfügbar.",
+          "audio-capture": "Kein Mikrofon gefunden oder von einer anderen App belegt.",
+          "network": "Netzwerkfehler bei der Spracherkennung (Google-Sprachdienst erreichbar?).",
+          "no-speech": "Keine Sprache erkannt – noch einmal versuchen.",
+          "aborted": "Spracheingabe abgebrochen."
+        };
+        setLiveStatus(hints[code] || `Mikrofon-Fehler: ${code}`, true, 5000);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        if (!liveStatus.classList.contains("err")) {
+          setLiveStatus("");
+        }
+      };
+    } catch (e) {
+      recognition = null;
+    }
+  }
+
+  micBtn.addEventListener("click", () => {
+    if (!recognition) {
+      setLiveStatus("Spracheingabe wird in diesem Browser nicht unterstützt (auf Android meist Chrome nutzen).", true, 5000);
+      return;
+    }
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
+    try {
+      setLiveStatus("");
+      recognition.start();
+    } catch (err) {
+      isListening = false;
+      micBtn.classList.remove("listening");
+      setLiveStatus("Konnte Mikrofon nicht starten: " + (err?.message || err), true, 5000);
+    }
+  });
+
+  // Event-Listener
+  sendBtn.addEventListener("click", handleSend);
+
+  promptInput.addEventListener("input", () => {
+    promptInput.style.height = "auto";
+    promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
+  });
+
+  promptInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+
+  document.querySelectorAll(".provider-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeProvider = btn.dataset.provider;
+      saveState();
+      renderChat();
+    });
+  });
+
+  quickPromptBtn.addEventListener("click", () => {
+    state.activePromptSlot = (state.activePromptSlot + 1) % state.promptSlots.length;
+    saveState();
+    renderChat();
+  });
+
+  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("openSettingsBtn").addEventListener("click", openSettings);
+  document.getElementById("closeSettingsBtn").addEventListener("click", closeOverlays);
+  backdrop.addEventListener("click", closeOverlays);
+
+  document.getElementById("newChatBtn").addEventListener("click", () => {
+    const newId = "chat_" + Date.now();
+    state.chats.unshift({
+      id: newId,
+      title: "Neuer Chat",
+      messages: []
+    });
+    state.activeChatId = newId;
+    saveState();
+    renderChat();
+    renderChatList();
+    closeOverlays();
+  });
+
+  document.getElementById("saveSlotBtn").addEventListener("click", () => {
+    const nameVal = document.getElementById("slotNameInput").value.trim() || `Slot ${editingSlotIndex + 1}`;
+    const textVal = document.getElementById("slotTextInput").value;
+    state.promptSlots[editingSlotIndex] = { name: nameVal, text: textVal };
+    state.activePromptSlot = editingSlotIndex;
+    saveState();
+    renderSlotTabs();
+    renderHeaderAndBar();
+    connStatusNote.textContent = `Slot "${nameVal}" gespeichert und aktiviert.`;
+    connStatusNote.className = "status-note ok";
+  });
+
+  document.getElementById("saveAllSettingsBtn").addEventListener("click", () => {
+    state.promptSlots[editingSlotIndex] = {
+      name: document.getElementById("slotNameInput").value.trim() || `Slot ${editingSlotIndex + 1}`,
+      text: document.getElementById("slotTextInput").value
+    };
+    readProviderInputsFromModal();
+    saveState();
+    renderChat();
+    closeOverlays();
+  });
+
+  document.getElementById("testConnBtn").addEventListener("click", async () => {
+    readProviderInputsFromModal();
+    saveState();
+    connStatusNote.textContent = "Teste Verbindung...";
+    connStatusNote.className = "status-note";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const reply = await generateReply(
+        [{ role: "user", content: "Antworte nur mit: OK" }],
+        "Antworte extrem kurz.",
+        ctrl.signal
+      );
+      connStatusNote.textContent = `Verbindung OK: ${reply.slice(0, 80)}`;
+      connStatusNote.className = "status-note ok";
+    } catch (err) {
+      connStatusNote.textContent = `Fehlgeschlagen: ${err.message || err}`;
+      connStatusNote.className = "status-note err";
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("exportMdBtn").addEventListener("click", () => {
+    const chat = getActiveChat();
+    const lines = [`# ${chat.title || "Chat"}`, ""];
+    chat.messages.forEach(m => {
+      const who = m.role === "user" ? "**Du**" : `**${m.providerLabel || "KI"}**`;
+      lines.push(`${who}:\n\n${m.content}\n\n---\n`);
+    });
+    const safeName = (chat.title || "chat").toLowerCase().replace(/[^a-z0-9-_]+/g, "_");
+    downloadFile(`${safeName}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    downloadFile(
+      `ki-zentrale-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(state, null, 2),
+      "application/json;charset=utf-8"
+    );
+  });
+
+  const importFileInput = document.getElementById("importFileInput");
+  document.getElementById("importJsonBtn").addEventListener("click", () => {
+    importFileInput.click();
+  });
+
+  importFileInput.addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = JSON.parse(text);
+      if (!Array.isArray(imported.chats) || imported.chats.length === 0) {
+        throw new Error("Ungültige Backup-Datei.");
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+      state = loadState();
+      renderChat();
+      renderChatList();
+      alert("Backup erfolgreich importiert.");
+    } catch (err) {
+      alert("Import fehlgeschlagen: " + (err.message || err));
+    } finally {
+      importFileInput.value = "";
+    }
+  });
+
+  // Start
+  renderChat();
+})();
+</script>
+</body>
+</html>
