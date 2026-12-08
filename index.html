@@ -46,7 +46,6 @@ html
       background: var(--bg);
     }
 
-    /* Neu strukturierte, zweizeilige Kopfzeile für perfekte Handy-Darstellung */
     header {
       background: linear-gradient(180deg, #182336 0%, var(--panel) 100%);
       border-bottom: 1px solid var(--border);
@@ -145,7 +144,6 @@ html
       color: #fca5a5;
     }
 
-    /* Provider-Umschalter im Einstellungs-Menü */
     .provider-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -172,7 +170,6 @@ html
       box-shadow: 0 3px 12px rgba(37, 99, 235, 0.4);
     }
 
-    /* Statusbanner */
     .status-bar {
       display: none;
       background: #172a45;
@@ -184,7 +181,6 @@ html
     }
     .status-bar.show { display: block; }
 
-    /* Chatbereich */
     .chat-list {
       flex: 1;
       overflow-y: auto;
@@ -295,7 +291,6 @@ html
       color: #fca5a5;
     }
 
-    /* Bild-Vorschau vor dem Senden */
     .attach-preview {
       display: none;
       background: var(--panel);
@@ -335,7 +330,6 @@ html
       text-overflow: ellipsis;
     }
 
-    /* Eingabeleiste */
     footer {
       background: linear-gradient(180deg, var(--panel) 0%, #101724 100%);
       border-top: 1px solid var(--border);
@@ -353,7 +347,6 @@ html
       flex-shrink: 0;
     }
 
-    /* Wrapper für Eingabefeld und integriertes Lösch-Kreuz */
     .input-wrapper {
       flex: 1;
       position: relative;
@@ -383,7 +376,6 @@ html
       box-shadow: 0 0 0 2px var(--accent-glow);
     }
 
-    /* Kleines Kreuz im Eingabefeld rechts */
     .input-clear-btn {
       position: absolute;
       right: 10px;
@@ -429,7 +421,19 @@ html
       transform: scale(0.95);
     }
 
-    .round-btn.mic-active {
+    /* Neu designter, farblich auffälliger Mikrofon-Button unten links (gleicher Look wie der Senden-Button) */
+    .round-btn.mic-btn-main {
+      width: 52px;
+      height: 82px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+    }
+
+    .round-btn.mic-btn-main.mic-active {
       background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
       border-color: #fca5a5;
       color: #ffffff;
@@ -452,7 +456,6 @@ html
       50% { transform: scale(1.06); }
     }
 
-    /* Modals & Dialoge */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -611,7 +614,6 @@ html
 
     .test-output.show { display: block; }
 
-    /* Gespeicherte Chats Liste im Modal */
     .saved-chats-list {
       display: flex;
       flex-direction: column;
@@ -664,17 +666,17 @@ html
 <body>
   <div class="app">
     <header>
-      <!-- Erste Zeile: Logo / Titel und Status-Badge -->
       <div class="header-row-top">
         <div class="brand-wrap">
           <div class="brand"><span class="brand-dot"></span>SW-Chatbot</div>
         </div>
         <div id="activeBadge" class="active-badge">Gemini · Standard</div>
       </div>
-      <!-- Zweite Zeile: Alle Aktionsbuttons sauber untereinander/nebeneinander -->
       <div class="header-row-bottom">
         <button id="newChatBtn" class="icon-btn danger-action" type="button" title="Neuen Chat starten">＋ Neu</button>
         <button id="savedChatsModalBtn" class="icon-btn" type="button" title="Gespeicherte Chats verwalten">💾 Chats</button>
+        <!-- Bild-Anhängen Button wurde hier oben in die Aktionsleiste verschoben -->
+        <button id="imgBtn" class="icon-btn" type="button" title="Bild anhängen">📎 Bild</button>
         <button id="autoSpeakBtn" class="icon-btn" type="button" title="Antworten automatisch vorlesen">🔇 Auto</button>
         <button id="stopSpeakBtn" class="icon-btn" type="button" title="Vorlesen stoppen">⏹</button>
         <button id="openSettingsBtn" class="icon-btn" type="button" title="Einstellungen">⚙️</button>
@@ -695,13 +697,14 @@ html
     </div>
 
     <footer>
+      <!-- Unten links ist jetzt nur noch das große, farbige Mikrofon platziert -->
       <div class="side-controls">
-        <button id="micBtn" class="round-btn" type="button" title="Spracheingabe (hängt Text an)">🎤</button>
-        <button id="imgBtn" class="round-btn" type="button" title="Bild anhängen">📎</button>
+        <button id="micBtn" class="round-btn mic-btn-main" type="button" title="Spracheingabe (hängt Text an)">🎤</button>
         <input id="imgFileInput" type="file" accept="image/*" style="display:none" />
       </div>
       <div class="input-wrapper">
-        <textarea id="promptInput" rows="3" placeholder="Nachricht schreiben, 🎤 diktieren oder 📎 Bild anhängen..."></textarea>
+        <!-- Textfeld ist nun komplett leer ohne Hilfetext -->
+        <textarea id="promptInput" rows="3" placeholder=""></textarea>
         <button id="inputClearBtn" class="input-clear-btn" type="button" title="Eingabe löschen">✕</button>
       </div>
       <button id="sendBtn" class="round-btn send" type="button" title="Senden">➤</button>
@@ -979,7 +982,6 @@ html
       bar.classList.add("show");
     }
 
-    /* ---------- Bild-Komprimierung & Anhang ---------- */
     function processImageFile(file) {
       if (!file || !file.type.startsWith("image/")) {
         showStatus("Bitte eine gültige Bilddatei auswählen.");
@@ -1059,7 +1061,6 @@ html
       }
     });
 
-    /* ---------- Sprachausgabe (TTS) ---------- */
     function cleanTextForSpeech(text) {
       return String(text || "")
         .replace(/```[\s\S]*?```/g, " Codeblock ausgelassen. ")
@@ -1191,7 +1192,6 @@ html
 
     window.addEventListener("beforeunload", stopSpeaking);
 
-    /* ---------- UI Rendern ---------- */
     function getProviderLabel(prov) {
       if (prov === "gemini") return "Gemini";
       if (prov === "ollama") return "Ollama";
@@ -1304,7 +1304,6 @@ html
       list.scrollTop = list.scrollHeight;
     }
 
-    /* ---------- Gespeicherte Chats verwalten ---------- */
     function saveCurrentChatWithName(title) {
       if (state.messages.length === 0) {
         showStatus("Der aktuelle Chat ist leer und kann nicht gespeichert werden.");
@@ -1403,7 +1402,6 @@ html
       showStatus("Gespeicherter Chat gelöscht.");
     }
 
-    /* ---------- API-Aufrufe ---------- */
     async function callGemini(historyMessages, systemPrompt) {
       const cfg = state.gemini;
       if (!cfg.apiKey || !cfg.apiKey.trim()) {
@@ -1545,7 +1543,6 @@ html
       return callCustomApi(historyMessages, systemPrompt);
     }
 
-    /* ---------- Senden ---------- */
     async function sendMessage() {
       const input = document.getElementById("promptInput");
       const text = input.value.trim();
@@ -1602,7 +1599,6 @@ html
       }
     }
 
-    /* ---------- Mikrofon (Spracheingabe) ---------- */
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isRecording = false;
@@ -1681,7 +1677,6 @@ html
       }
     };
 
-    /* ---------- Einstellungen & Modals ---------- */
     function openSettings() {
       populateVoices();
       renderProviderButtons();
@@ -1840,7 +1835,6 @@ html
       out.classList.add("show");
     };
 
-    /* ---------- Event-Bindings für Neuer Chat & Gespeicherte Chats ---------- */
     const newChatModal = document.getElementById("newChatModal");
     const savedChatsModal = document.getElementById("savedChatsModal");
 
@@ -1896,7 +1890,6 @@ html
       }
     };
 
-    /* ---------- Weitere Bindings ---------- */
     document.querySelectorAll(".prov-btn").forEach(btn => {
       btn.onclick = () => {
         state.activeProvider = btn.dataset.provider;
@@ -1922,7 +1915,6 @@ html
 
     document.getElementById("sendBtn").onclick = sendMessage;
     
-    // Lösch-Button für das Eingabefeld unten
     document.getElementById("inputClearBtn").onclick = () => {
       const input = document.getElementById("promptInput");
       input.value = "";
@@ -1942,7 +1934,6 @@ html
       autoGrowTextarea(this);
     });
 
-    /* Start */
     renderHeader();
     renderMessages();
   </script>
