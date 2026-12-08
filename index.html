@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -99,7 +100,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -108,14 +109,14 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 0.9rem;
+      padding: 8px 10px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       min-height: 40px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
       transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
@@ -129,6 +130,11 @@
       background: linear-gradient(180deg, rgba(56, 189, 248, 0.25) 0%, rgba(37, 99, 235, 0.25) 100%);
       border-color: var(--accent);
       color: #e0f2fe;
+    }
+
+    .icon-btn.danger-action {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
     }
 
     /* Provider-Umschalter im Einstellungs-Menü */
@@ -275,6 +281,12 @@
       color: #bbf7d0;
     }
 
+    .mini-btn.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
     /* Bild-Vorschau vor dem Senden */
     .attach-preview {
       display: none;
@@ -315,7 +327,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Eingabeleiste – größer und etwas höher gesetzt */
+    /* Eingabeleiste */
     footer {
       background: linear-gradient(180deg, var(--panel) 0%, #101724 100%);
       border-top: 1px solid var(--border);
@@ -333,13 +345,21 @@
       flex-shrink: 0;
     }
 
-    textarea#promptInput {
+    /* Wrapper für Eingabefeld und integriertes Lösch-Kreuz */
+    .input-wrapper {
       flex: 1;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    textarea#promptInput {
+      width: 100%;
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 13px;
+      padding: 12px 38px 12px 13px; /* Platz rechts für den Lösch-Button */
       font-family: inherit;
       font-size: 1.02rem;
       line-height: 1.4;
@@ -353,6 +373,31 @@
     textarea#promptInput:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    /* Kleines Kreuz im Eingabefeld rechts */
+    .input-clear-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .input-clear-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
     }
 
     .round-btn {
@@ -399,7 +444,7 @@
       50% { transform: scale(1.06); }
     }
 
-    /* Einstellungs-Modal */
+    /* Modals & Dialoge */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -542,6 +587,7 @@
     .btn.danger {
       border-color: var(--danger);
       color: #fecaca;
+      background: linear-gradient(180deg, #3d1c22 0%, var(--panel) 100%);
     }
 
     .test-output {
@@ -556,6 +602,55 @@
     }
 
     .test-output.show { display: block; }
+
+    /* Gespeicherte Chats Liste im Modal */
+    .saved-chats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .saved-chat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .saved-chat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .saved-chat-title {
+      font-weight: 700;
+      color: #bae6fd;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-chat-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .saved-chat-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -567,6 +662,8 @@
           <div id="activeBadge" class="active-badge">Gemini · Standard</div>
         </div>
         <div class="header-actions">
+          <button id="newChatBtn" class="icon-btn danger-action" type="button" title="Neuen Chat starten">＋ Neu</button>
+          <button id="savedChatsModalBtn" class="icon-btn" type="button" title="Gespeicherte Chats verwalten">💾 Chats</button>
           <button id="autoSpeakBtn" class="icon-btn" type="button" title="Antworten automatisch vorlesen">🔇 Auto</button>
           <button id="stopSpeakBtn" class="icon-btn" type="button" title="Vorlesen stoppen">⏹</button>
           <button id="openSettingsBtn" class="icon-btn" type="button" title="Einstellungen">⚙️</button>
@@ -593,9 +690,62 @@
         <button id="imgBtn" class="round-btn" type="button" title="Bild anhängen">📎</button>
         <input id="imgFileInput" type="file" accept="image/*" style="display:none" />
       </div>
-      <textarea id="promptInput" rows="3" placeholder="Nachricht schreiben, 🎤 diktieren oder 📎 Bild anhängen..."></textarea>
+      <div class="input-wrapper">
+        <textarea id="promptInput" rows="3" placeholder="Nachricht schreiben, 🎤 diktieren oder 📎 Bild anhängen..."></textarea>
+        <button id="inputClearBtn" class="input-clear-btn" type="button" title="Eingabe löschen">✕</button>
+      </div>
       <button id="sendBtn" class="round-btn send" type="button" title="Senden">➤</button>
     </footer>
+  </div>
+
+  <!-- Sicherheitsabfrage Modal: Neuer Chat -->
+  <div id="newChatModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-head">
+        <h2>⚠️ Neuen Chat starten?</h2>
+        <button id="closeNewChatModal" class="icon-btn" type="button">✕</button>
+      </div>
+      <div style="font-size: 0.95rem; color: var(--text); line-height: 1.5;">
+        Dein aktueller Chatverlauf wird zurückgesetzt. Möchtest du den aktuellen Chat vorher vielleicht abspeichern?
+      </div>
+      <div class="card" style="gap: 8px;">
+        <label>
+          Optional: Namen vergeben zum Abspeichern
+          <input id="quickSaveTitleInput" type="text" placeholder="z. B. Projekt Ideenfindung..." />
+        </label>
+        <button id="saveBeforeNewBtn" class="btn primary" type="button">💾 Chat speichern & Neu starten</button>
+      </div>
+      <div class="btn-row" style="justify-content: flex-end; margin-top: 5px;">
+        <button id="cancelNewChatBtn" class="btn" type="button">Abbrechen</button>
+        <button id="confirmNewChatBtn" class="btn danger" type="button">🗑️ Ohne Speichern leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gespeicherte Chats verwalten Modal -->
+  <div id="savedChatsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>💾 Gespeicherte Chats</h2>
+        <button id="closeSavedChatsBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="card">
+        <h3>Aktuellen Chat jetzt abspeichern</h3>
+        <label>
+          Chat-Name
+          <input id="saveCurrentTitleInput" type="text" placeholder="z. B. Arduino Code Hilfe..." />
+        </label>
+        <button id="saveCurrentChatBtn" class="btn primary" type="button">📥 Aktiven Chat speichern</button>
+      </div>
+
+      <div class="card">
+        <h3>Gespeicherte Chat-Historien</h3>
+        <div id="savedChatsList" class="saved-chats-list">
+          <div style="color: var(--muted); font-size: 0.9rem; text-align: center; padding: 12px;">Keine gespeicherten Chats vorhanden.</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Einstellungen -->
@@ -606,7 +756,7 @@
         <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
       </div>
 
-      <!-- Aktive KI & System-Prompt (aus der Kopfzeile hierher verlegt) -->
+      <!-- Aktive KI & System-Prompt -->
       <div class="card">
         <h3>🎯 Aktive KI & System-Prompt</h3>
         <label>
@@ -714,7 +864,7 @@
         <div class="btn-row">
           <button id="exportBtn" class="btn" type="button">⬇️ Exportieren</button>
           <button id="importBtn" class="btn" type="button">⬆️ Importieren</button>
-          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Chat löschen</button>
+          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Aktiven Chat löschen</button>
           <input id="importFile" type="file" accept=".json" style="display:none" />
         </div>
       </div>
@@ -722,8 +872,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "sw_chatbot_v1";
-    const LEGACY_STORAGE_KEY = "sw_ki_zentrale_v1";
+    const STORAGE_KEY = "sw_chatbot_v2";
+    const LEGACY_STORAGE_KEY = "sw_chatbot_v1";
 
     const DEFAULT_STATE = {
       activeProvider: "gemini",
@@ -754,7 +904,8 @@
         { name: "Erklärbär", prompt: "Erkläre komplexe Themen Schritt für Schritt verständlich mit alltagsnahen Beispielen." },
         { name: "Frei 5", prompt: "" }
       ],
-      messages: []
+      messages: [],
+      savedChats: []
     };
 
     let state = loadState();
@@ -777,7 +928,8 @@
           slots: Array.isArray(parsed.slots) && parsed.slots.length === 5
             ? parsed.slots
             : structuredClone(DEFAULT_STATE.slots),
-          messages: Array.isArray(parsed.messages) ? parsed.messages : []
+          messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+          savedChats: Array.isArray(parsed.savedChats) ? parsed.savedChats : []
         };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
@@ -801,7 +953,7 @@
           state.messages = slimMessages;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err2) {
-          showStatus("Hinweis: Browser-Speicher ist voll. Bitte bei Bedarf den Chat exportieren oder leeren.");
+          showStatus("Hinweis: Browser-Speicher ist voll. Bitte exportieren oder Chats bereinigen.");
         }
       }
     }
@@ -1084,7 +1236,7 @@
       if (state.messages.length === 0) {
         const welcome = document.createElement("div");
         welcome.className = "msg bot";
-        welcome.textContent = "Willkommen im SW-Chatbot! Unter ⚙️ wählst du KI-Anbieter, System-Prompt, Stimme und API-Key – oder schreib direkt los.";
+        welcome.textContent = "Willkommen im SW-Chatbot! Starte einen neuen Chat über ＋ Neu, verwalte gespeicherte Chats unter 💾 Chats oder schreibe direkt los.";
         list.appendChild(welcome);
         return;
       }
@@ -1140,6 +1292,105 @@
       });
 
       list.scrollTop = list.scrollHeight;
+    }
+
+    /* ---------- Gespeicherte Chats verwalten ---------- */
+    function saveCurrentChatWithName(title) {
+      if (state.messages.length === 0) {
+        showStatus("Der aktuelle Chat ist leer und kann nicht gespeichert werden.");
+        return false;
+      }
+      const chatTitle = (title || "").trim() || ("Chat vom " + new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }));
+      
+      const newSavedItem = {
+        id: "chat_" + Date.now(),
+        title: chatTitle,
+        date: new Date().toISOString(),
+        messages: structuredClone(state.messages)
+      };
+
+      state.savedChats.unshift(newSavedItem);
+      saveState();
+      showStatus(`Chat „${chatTitle}“ erfolgreich gespeichert!`);
+      return true;
+    }
+
+    function renderSavedChatsList() {
+      const container = document.getElementById("savedChatsList");
+      container.innerHTML = "";
+
+      if (!state.savedChats || state.savedChats.length === 0) {
+        container.innerHTML = '<div style="color: var(--muted); font-size: 0.9rem; text-align: center; padding: 12px;">Keine gespeicherten Chats vorhanden.</div>';
+        return;
+      }
+
+      state.savedChats.forEach((chat) => {
+        const item = document.createElement("div");
+        item.className = "saved-chat-item";
+
+        const info = document.createElement("div");
+        info.className = "saved-chat-info";
+        info.onclick = () => loadSavedChat(chat.id);
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "saved-chat-title";
+        titleEl.textContent = chat.title;
+
+        const dateObj = new Date(chat.date);
+        const dateStr = isNaN(dateObj.getTime()) ? "" : dateObj.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        const metaEl = document.createElement("div");
+        metaEl.className = "saved-chat-meta";
+        metaEl.textContent = `${chat.messages.length} Nachrichten · ${dateStr}`;
+
+        info.appendChild(titleEl);
+        info.appendChild(metaEl);
+
+        const actions = document.createElement("div");
+        actions.className = "saved-chat-actions";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "mini-btn";
+        loadBtn.textContent = "Laden";
+        loadBtn.onclick = (e) => {
+          e.stopPropagation();
+          loadSavedChat(chat.id);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-btn danger";
+        delBtn.textContent = "✕";
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deleteSavedChat(chat.id);
+        };
+
+        actions.appendChild(loadBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(info);
+        item.appendChild(actions);
+        container.appendChild(item);
+      });
+    }
+
+    function loadSavedChat(id) {
+      const found = state.savedChats.find(c => c.id === id);
+      if (!found) return;
+      stopSpeaking();
+      state.messages = structuredClone(found.messages);
+      saveState();
+      renderMessages();
+      document.getElementById("savedChatsModal").classList.remove("open");
+      showStatus(`Chat „${found.title}“ geladen.`);
+    }
+
+    function deleteSavedChat(id) {
+      state.savedChats = state.savedChats.filter(c => c.id !== id);
+      saveState();
+      renderSavedChatsList();
+      showStatus("Gespeicherter Chat gelöscht.");
     }
 
     /* ---------- API-Aufrufe ---------- */
@@ -1341,7 +1592,7 @@
       }
     }
 
-    /* ---------- Mikrofon (Spracheingabe – hängt neuen Text an!) ---------- */
+    /* ---------- Mikrofon (Spracheingabe) ---------- */
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isRecording = false;
@@ -1388,7 +1639,7 @@
         isRecording = false;
         document.getElementById("micBtn").classList.remove("mic-active");
         if (event.error === "not-allowed") {
-          showStatus("Mikrofon blockiert: Bitte über HTTPS (GitHub Pages) öffnen und Zugriff erlauben.");
+          showStatus("Mikrofon blockiert: Bitte über HTTPS öffnen und Zugriff erlauben.");
         } else if (event.error !== "aborted" && event.error !== "no-speech") {
           showStatus("Mikrofon-Hinweis: " + event.error);
         } else {
@@ -1420,7 +1671,7 @@
       }
     };
 
-    /* ---------- Einstellungen ---------- */
+    /* ---------- Einstellungen & Modals ---------- */
     function openSettings() {
       populateVoices();
       renderProviderButtons();
@@ -1475,7 +1726,6 @@
     }
 
     document.getElementById("slotSelect").onchange = (e) => {
-      // Vorherigen Slot-Stand sichern, dann auf neu gewählten aktiven Slot wechseln
       const prevIdx = state.activeSlot;
       state.slots[prevIdx].name = document.getElementById("slotNameInput").value.trim() || `Slot ${prevIdx + 1}`;
       state.slots[prevIdx].prompt = document.getElementById("slotPromptInput").value;
@@ -1576,11 +1826,67 @@
       saveState();
       renderMessages();
       const out = document.getElementById("testOutput");
-      out.textContent = "🗑️ Chatverlauf gelöscht.";
+      out.textContent = "🗑️ Aktiver Chatverlauf gelöscht.";
       out.classList.add("show");
     };
 
-    /* ---------- Event-Bindings ---------- */
+    /* ---------- Event-Bindings für Neuer Chat & Gespeicherte Chats ---------- */
+    const newChatModal = document.getElementById("newChatModal");
+    const savedChatsModal = document.getElementById("savedChatsModal");
+
+    document.getElementById("newChatBtn").onclick = () => {
+      if (state.messages.length === 0) {
+        return;
+      }
+      document.getElementById("quickSaveTitleInput").value = "";
+      newChatModal.classList.add("open");
+    };
+
+    document.getElementById("closeNewChatModal").onclick = () => {
+      newChatModal.classList.remove("open");
+    };
+    document.getElementById("cancelNewChatBtn").onclick = () => {
+      newChatModal.classList.remove("open");
+    };
+
+    document.getElementById("saveBeforeNewBtn").onclick = () => {
+      const title = document.getElementById("quickSaveTitleInput").value;
+      saveCurrentChatWithName(title);
+      stopSpeaking();
+      state.messages = [];
+      saveState();
+      renderMessages();
+      newChatModal.classList.remove("open");
+    };
+
+    document.getElementById("confirmNewChatBtn").onclick = () => {
+      stopSpeaking();
+      state.messages = [];
+      saveState();
+      renderMessages();
+      newChatModal.classList.remove("open");
+      showStatus("Neuer Chat gestartet.");
+    };
+
+    document.getElementById("savedChatsModalBtn").onclick = () => {
+      document.getElementById("saveCurrentTitleInput").value = "";
+      renderSavedChatsList();
+      savedChatsModal.classList.add("open");
+    };
+
+    document.getElementById("closeSavedChatsBtn").onclick = () => {
+      savedChatsModal.classList.remove("open");
+    };
+
+    document.getElementById("saveCurrentChatBtn").onclick = () => {
+      const title = document.getElementById("saveCurrentTitleInput").value;
+      if (saveCurrentChatWithName(title)) {
+        renderSavedChatsList();
+        document.getElementById("saveCurrentTitleInput").value = "";
+      }
+    };
+
+    /* ---------- Weitere Bindings ---------- */
     document.querySelectorAll(".prov-btn").forEach(btn => {
       btn.onclick = () => {
         state.activeProvider = btn.dataset.provider;
@@ -1605,6 +1911,16 @@
     };
 
     document.getElementById("sendBtn").onclick = sendMessage;
+    
+    // Lösch-Button für das Eingabefeld unten
+    document.getElementById("inputClearBtn").onclick = () => {
+      const input = document.getElementById("promptInput");
+      input.value = "";
+      input.style.height = "82px";
+      input.focus();
+      clearPendingImage();
+    };
+
     document.getElementById("promptInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -1622,3 +1938,4 @@
   </script>
 </body>
 </html>
+```
