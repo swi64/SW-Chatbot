@@ -3,25 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>KI-Zentrale Mobil</title>
+  <title>SW KI-Zentrale</title>
   <style>
     :root {
-      --bg-main: #0b1120;
-      --bg-surface: #111827;
-      --bg-elevated: #1e293b;
-      --bg-user: #1d4ed8;
-      --bg-ai: #172033;
-      --border: #2b3a55;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --success: #22c55e;
+      --bg: #0f141d;
+      --panel: #17202e;
+      --panel-2: #1f2b3d;
+      --border: #2c3c54;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00ffaa;
+      --accent-dark: #00c482;
+      --user-bg: #1b3652;
+      --bot-bg: #182333;
       --danger: #ef4444;
-      --warning: #f59e0b;
-      --radius: 14px;
-      --font-size-base: 16px;
+      --warn: #f59e0b;
     }
 
     * {
@@ -33,482 +29,323 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      width: 100%;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: var(--font-size-base);
-      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 16px;
     }
 
     .app {
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      width: 100%;
-      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg);
     }
 
     /* Kopfzeile */
     header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-      flex-shrink: 0;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .icon-btn {
-      min-width: 44px;
-      height: 44px;
-      padding: 0 10px;
-      border-radius: 11px;
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      font-size: 16px;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.95rem;
       font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+    }
+
+    .icon-btn.active {
+      background: rgba(0, 255, 170, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Provider-Umschalter */
+    .provider-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      cursor: pointer;
     }
 
-    .icon-btn:active {
-      transform: scale(0.97);
-    }
-
-    .provider-switcher {
-      display: flex;
-      flex: 1;
-      background: var(--bg-main);
+    .prov-btn {
+      background: var(--panel-2);
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 3px;
-      max-width: 340px;
-    }
-
-    .provider-btn {
-      flex: 1;
-      min-height: 36px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      min-height: 40px;
     }
 
-    .provider-btn.active {
+    .prov-btn.active {
       background: var(--accent);
-      color: #061322;
+      color: #071318;
+      border-color: var(--accent);
     }
 
-    /* Info-Leiste für aktiven Prompt, Status & Chat */
-    .subbar {
+    /* Prompt-Slots */
+    .slot-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 12px;
-      background: rgba(17, 24, 39, 0.85);
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-muted);
-      flex-shrink: 0;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
     }
+    .slot-bar::-webkit-scrollbar { display: none; }
 
-    .chat-title-label {
-      font-weight: 600;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .prompt-badge {
+    .slot-btn {
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--accent);
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
       font-weight: 600;
-      cursor: pointer;
       white-space: nowrap;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .live-status {
-      padding: 4px 12px;
-      font-size: 12px;
-      color: var(--warning);
-      background: rgba(245, 158, 11, 0.12);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    .slot-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 255, 170, 0.12);
+    }
+
+    /* Statusbanner */
+    .status-bar {
       display: none;
-      flex-shrink: 0;
+      background: #2b1d12;
+      color: #fcd34d;
+      border-bottom: 1px solid #92400e;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      line-height: 1.35;
     }
+    .status-bar.show { display: block; }
 
-    .live-status.visible {
-      display: block;
-    }
-
-    .live-status.err {
-      color: #fecaca;
-      background: rgba(239, 68, 68, 0.18);
-      border-bottom-color: rgba(239, 68, 68, 0.45);
-    }
-
-    /* Chat-Verlauf */
-    main {
+    /* Chatbereich */
+    .chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 12px 20px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      scroll-behavior: smooth;
-    }
-
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      max-width: 420px;
-      padding: 24px 16px;
-      color: var(--text-muted);
-    }
-
-    .empty-state h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      color: var(--text-main);
-    }
-
-    .empty-state p {
-      margin: 0 0 14px;
-      font-size: 14px;
-      line-height: 1.5;
+      gap: 12px;
     }
 
     .msg {
-      display: flex;
-      flex-direction: column;
-      max-width: 92%;
-      gap: 5px;
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.48;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      position: relative;
+      font-size: 1rem;
     }
 
     .msg.user {
       align-self: flex-end;
-    }
-
-    .msg.assistant {
-      align-self: flex-start;
-      max-width: 96%;
-    }
-
-    .msg-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      padding: 0 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .msg.user .msg-meta {
-      justify-content: flex-end;
-    }
-
-    .bubble {
-      padding: 12px 14px;
-      border-radius: var(--radius);
-      line-height: 1.5;
-      word-break: break-word;
-      font-size: 15px;
-    }
-
-    .msg.user .bubble {
-      background: var(--bg-user);
-      color: #ffffff;
+      background: var(--user-bg);
+      border: 1px solid #2d5680;
       border-bottom-right-radius: 4px;
-      white-space: pre-wrap;
     }
 
-    .msg.assistant .bubble {
-      background: var(--bg-ai);
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bg);
       border: 1px solid var(--border);
-      color: var(--text-main);
       border-bottom-left-radius: 4px;
     }
 
-    .msg.error .bubble {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.5);
+    .msg.error {
+      align-self: stretch;
+      max-width: 100%;
+      background: #2c1418;
+      border: 1px solid var(--danger);
       color: #fecaca;
-      white-space: pre-wrap;
     }
 
-    .bubble p {
-      margin: 0 0 8px;
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
-    .bubble p:last-child {
-      margin-bottom: 0;
-    }
-
-    .bubble pre {
-      background: #060a13;
+    .speak-btn {
+      background: var(--panel-2);
+      color: var(--accent);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      overflow-x: auto;
-      margin: 8px 0;
-      font-size: 13px;
-    }
-
-    .bubble code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: rgba(15, 23, 42, 0.8);
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-size: 0.9em;
-    }
-
-    .bubble pre code {
-      background: transparent;
-      padding: 0;
-    }
-
-    .copy-btn {
-      align-self: flex-start;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
       border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .copy-btn:active {
-      background: var(--bg-elevated);
-      color: var(--text-main);
+    .speak-btn.speaking {
+      background: var(--accent);
+      color: #071318;
+      border-color: var(--accent);
     }
 
-    /* Eingabeleiste unten */
+    /* Eingabeleiste */
     footer {
-      background: var(--bg-surface);
+      background: var(--panel);
       border-top: 1px solid var(--border);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      padding: 10px 12px;
       display: flex;
       align-items: flex-end;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    #promptInput {
+    textarea#promptInput {
       flex: 1;
-      min-height: 48px;
-      max-height: 140px;
-      padding: 11px 12px;
-      border-radius: 13px;
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--bg-main);
-      color: var(--text-main);
+      border-radius: 12px;
+      padding: 11px 12px;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 1rem;
       line-height: 1.35;
+      min-height: 46px;
+      max-height: 130px;
       resize: none;
+      outline: none;
     }
 
-    #promptInput:focus {
-      outline: none;
+    textarea#promptInput:focus {
       border-color: var(--accent);
     }
 
-    .action-btn {
+    .round-btn {
       width: 48px;
       height: 48px;
-      border-radius: 13px;
-      border: none;
-      font-size: 20px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1.25rem;
       cursor: pointer;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    #micBtn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-    }
-
-    #micBtn.listening {
+    .round-btn.mic-active {
       background: var(--danger);
-      border-color: var(--danger);
+      border-color: #fca5a5;
       color: #fff;
-      animation: pulse 1.2s infinite;
+      animation: pulse 1.1s infinite;
     }
 
-    #sendBtn {
+    .round-btn.send {
       background: var(--accent);
-      color: #061322;
-    }
-
-    #sendBtn.stop-mode {
-      background: var(--danger);
-      color: #ffffff;
+      color: #071318;
+      border-color: var(--accent);
+      font-weight: 800;
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
 
-    /* Schubladen / Modals */
-    .backdrop {
+    /* Einstellungs-Modal */
+    .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      z-index: 30;
-      display: none;
+      background: rgba(5, 8, 14, 0.85);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 14px;
     }
 
-    .backdrop.open {
+    .modal-backdrop.open {
       display: block;
     }
 
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: min(86vw, 340px);
-      background: var(--bg-surface);
-      border-right: 1px solid var(--border);
-      z-index: 40;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-header {
-      padding: 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .drawer-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .chat-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px;
-      border-radius: 11px;
-      background: var(--bg-elevated);
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-
-    .chat-item.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-    }
-
-    .chat-item-name {
-      flex: 1;
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mini-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 8px;
-      padding: 4px 7px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .drawer-footer {
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
     .modal {
-      position: fixed;
-      inset: 12px;
-      margin: auto;
-      max-width: 640px;
-      max-height: 92dvh;
-      background: var(--bg-surface);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      z-index: 45;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal.open {
-      display: flex;
-    }
-
-    .modal-header {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-body {
-      flex: 1;
-      overflow-y: auto;
+      max-width: 680px;
+      margin: 0 auto 30px auto;
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .section-box {
-      background: var(--bg-elevated);
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -517,65 +354,56 @@
       gap: 10px;
     }
 
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent);
+    .card h3 {
       margin: 0;
+      font-size: 0.98rem;
+      color: #bae6fd;
     }
 
     label {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      font-size: 13px;
-      color: var(--text-muted);
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
     input[type="text"],
     input[type="password"],
     select,
-    textarea.field {
+    textarea.cfg-area {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--bg-main);
-      color: var(--text-main);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.96rem;
       font-family: inherit;
-      font-size: 14px;
     }
 
-    textarea.field {
-      min-height: 92px;
+    textarea.cfg-area {
+      min-height: 74px;
       resize: vertical;
     }
 
-    .slot-tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .slot-tab {
-      padding: 8px 4px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-main);
-      color: var(--text-muted);
-      font-size: 12px;
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .range-val {
+      min-width: 46px;
+      text-align: right;
+      color: var(--accent);
       font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .slot-tab.active {
-      background: var(--accent);
-      color: #061322;
-      border-color: var(--accent);
+      font-size: 0.92rem;
     }
 
     .btn-row {
@@ -584,1014 +412,872 @@
       gap: 8px;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #061322;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      background: var(--bg-main);
-      color: var(--text-main);
+    .btn {
+      background: var(--panel);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
+      font-size: 0.92rem;
       font-weight: 600;
-      font-size: 14px;
       cursor: pointer;
+      min-height: 42px;
     }
 
-    .status-note {
-      font-size: 13px;
-      min-height: 18px;
-      color: var(--text-muted);
+    .btn.primary {
+      background: var(--accent);
+      color: #071318;
+      border-color: var(--accent);
     }
 
-    .status-note.ok { color: var(--success); }
-    .status-note.err { color: var(--danger); }
-
-    .modal-footer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
+    .btn.danger {
+      border-color: var(--danger);
+      color: #fca5a5;
     }
+
+    .test-output {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .test-output.show { display: block; }
   </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <button class="icon-btn" id="openDrawerBtn" title="Chats">☰</button>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <div class="brand">SW KI-Zentrale</div>
+        <div class="header-actions">
+          <button id="autoSpeakBtn" class="icon-btn" type="button" title="Antworten automatisch vorlesen">🔇 Auto</button>
+          <button id="stopSpeakBtn" class="icon-btn" type="button" title="Vorlesen stoppen">⏹</button>
+          <button id="openSettingsBtn" class="icon-btn" type="button" title="Einstellungen">⚙️</button>
+        </div>
+      </div>
 
-    <div class="provider-switcher" role="group" aria-label="KI-Anbieter wechseln">
-      <button class="provider-btn" data-provider="gemini">Gemini</button>
-      <button class="provider-btn" data-provider="ollama">Ollama</button>
-      <button class="provider-btn" data-provider="custom">Eigene API</button>
-    </div>
+      <div class="provider-bar">
+        <button class="prov-btn" data-provider="gemini" type="button">Gemini</button>
+        <button class="prov-btn" data-provider="ollama" type="button">Ollama</button>
+        <button class="prov-btn" data-provider="custom" type="button">Eigene API</button>
+      </div>
 
-    <button class="icon-btn" id="openSettingsBtn" title="Einstellungen">⚙️</button>
-  </header>
+      <div id="slotBar" class="slot-bar"></div>
+    </header>
 
-  <div class="subbar">
-    <span class="chat-title-label" id="currentChatTitle">Neuer Chat</span>
-    <button class="prompt-badge" id="quickPromptBtn" title="System-Prompt wechseln">Prompt: —</button>
+    <div id="statusBar" class="status-bar"></div>
+
+    <main id="chatList" class="chat-list"></main>
+
+    <footer>
+      <button id="micBtn" class="round-btn" type="button" title="Spracheingabe">🎤</button>
+      <textarea id="promptInput" rows="1" placeholder="Nachricht eingeben oder 🎤 tippen..."></textarea>
+      <button id="sendBtn" class="round-btn send" type="button" title="Senden">➤</button>
+    </footer>
   </div>
 
-  <div class="live-status" id="liveStatus"></div>
+  <!-- Einstellungen -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚙️ Einstellungen</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
+      </div>
 
-  <main id="chatContainer"></main>
+      <!-- Sprachausgabe / Stimme -->
+      <div class="card">
+        <h3>🔊 Sprachausgabe & Stimme</h3>
+        <label>
+          Stimme auswählen (abhängig von deinem Gerät/Browser)
+          <select id="ttsVoiceSelect">
+            <option value="">Automatisch (Deutsch bevorzugt)</option>
+          </select>
+        </label>
+        <label>
+          Sprechtempo
+          <div class="range-row">
+            <input id="ttsRate" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
+            <span id="ttsRateVal" class="range-val">1.00×</span>
+          </div>
+        </label>
+        <label>
+          Tonhöhe
+          <div class="range-row">
+            <input id="ttsPitch" type="range" min="0.7" max="1.3" step="0.05" value="1.0" />
+            <span id="ttsPitchVal" class="range-val">1.00</span>
+          </div>
+        </label>
+        <div class="btn-row">
+          <button id="testVoiceBtn" class="btn" type="button">🔊 Stimme testen</button>
+          <button id="resetVoiceBtn" class="btn" type="button">Standardwerte</button>
+        </div>
+      </div>
 
-  <footer>
-    <button class="action-btn" id="micBtn" title="Spracheingabe">🎤</button>
-    <textarea id="promptInput" rows="1" placeholder="Nachricht eingeben oder sprechen..."></textarea>
-    <button class="action-btn" id="sendBtn" title="Senden">➤</button>
-  </footer>
-</div>
+      <!-- Gemini API -->
+      <div class="card">
+        <h3>✨ Gemini API</h3>
+        <label>
+          Gemini API-Key
+          <input id="geminiKey" type="password" placeholder="AIza... oder AQ...." autocomplete="off" />
+        </label>
+        <label>
+          Modell (ohne „models/“)
+          <input id="geminiModel" type="text" placeholder="gemini-3.5-flash-lite" />
+        </label>
+      </div>
 
-<div class="backdrop" id="backdrop"></div>
+      <!-- Ollama -->
+      <div class="card">
+        <h3>🦙 Ollama (lokal / Heimnetz)</h3>
+        <label>
+          Ollama Basis-URL
+          <input id="ollamaUrl" type="text" placeholder="http://192.168.178.50:11434" />
+        </label>
+        <label>
+          Ollama Modell
+          <input id="ollamaModel" type="text" placeholder="llama3.2:3b" />
+        </label>
+      </div>
 
-<!-- Chat-Verwaltung Schublade -->
-<aside class="drawer" id="chatDrawer">
-  <div class="drawer-header">
-    <strong>Chats</strong>
-    <button class="btn-primary" id="newChatBtn">+ Neu</button>
-  </div>
-  <div class="drawer-list" id="chatList"></div>
-  <div class="drawer-footer">
-    <button class="btn-secondary" id="exportMdBtn">Chat .md</button>
-    <button class="btn-secondary" id="exportJsonBtn">Backup .json</button>
-    <button class="btn-secondary" id="importJsonBtn" style="grid-column: span 2;">Backup importieren</button>
-    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
-  </div>
-</aside>
+      <!-- Eigene API -->
+      <div class="card">
+        <h3>🔌 Eigene OpenAI-kompatible API</h3>
+        <label>
+          Endpoint-URL (Chat Completions)
+          <input id="customUrl" type="text" placeholder="https://api.example.com/v1/chat/completions" />
+        </label>
+        <label>
+          API-Key (optional)
+          <input id="customKey" type="password" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <label>
+          Modellname
+          <input id="customModel" type="text" placeholder="gpt-4o-mini" />
+        </label>
+      </div>
 
-<!-- Einstellungs-Modal -->
-<section class="modal" id="settingsModal" aria-label="Einstellungen">
-  <div class="modal-header">
-    <strong>Einstellungen &amp; KI-Profile</strong>
-    <button class="icon-btn" id="closeSettingsBtn">✕</button>
-  </div>
-  <div class="modal-body">
-    <!-- 5 System-Prompt-Slots -->
-    <div class="section-box">
-      <h3 class="section-title">System-Prompts (5 Slots)</h3>
-      <div class="slot-tabs" id="promptSlotTabs"></div>
-      <label>
-        Slot-Name
-        <input type="text" id="slotNameInput" placeholder="z. B. App Inventor, Python, Werkstatt" />
-      </label>
-      <label>
-        System-Prompt-Anweisung
-        <textarea class="field" id="slotTextInput" placeholder="Was soll die KI in diesem Modus beachten?"></textarea>
-      </label>
-      <div class="btn-row">
-        <button class="btn-primary" id="saveSlotBtn">Slot speichern &amp; aktivieren</button>
+      <!-- 5 System-Prompts -->
+      <div class="card">
+        <h3>🧠 System-Prompt Slots (1–5)</h3>
+        <label>
+          Slot zum Bearbeiten wählen
+          <select id="editSlotSelect">
+            <option value="0">Slot 1</option>
+            <option value="1">Slot 2</option>
+            <option value="2">Slot 3</option>
+            <option value="3">Slot 4</option>
+            <option value="4">Slot 5</option>
+          </select>
+        </label>
+        <label>
+          Slot-Name
+          <input id="slotNameInput" type="text" placeholder="z. B. Werkstatt-Helfer" />
+        </label>
+        <label>
+          System-Prompt Text
+          <textarea id="slotPromptInput" class="cfg-area" placeholder="Anweisung an die KI..."></textarea>
+        </label>
+      </div>
+
+      <!-- Verbindungstest & Speicher -->
+      <div class="card">
+        <h3>🛠️ Test & Verwaltung</h3>
+        <div class="btn-row">
+          <button id="saveSettingsBtn" class="btn primary" type="button">💾 Alles speichern</button>
+          <button id="testApiBtn" class="btn" type="button">⚡ Aktive KI testen</button>
+        </div>
+        <div id="testOutput" class="test-output"></div>
+        <div class="btn-row">
+          <button id="exportBtn" class="btn" type="button">⬇️ Exportieren</button>
+          <button id="importBtn" class="btn" type="button">⬆️ Importieren</button>
+          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Chat löschen</button>
+          <input id="importFile" type="file" accept=".json" style="display:none" />
+        </div>
       </div>
     </div>
-
-    <!-- Gemini -->
-    <div class="section-box">
-      <h3 class="section-title">Gemini API</h3>
-      <label>
-        API-Key
-        <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" />
-      </label>
-      <label>
-        Modell
-        <input type="text" id="geminiModelInput" placeholder="gemini-2.5-flash" />
-      </label>
-    </div>
-
-    <!-- Ollama -->
-    <div class="section-box">
-      <h3 class="section-title">Ollama (Lokal / Heimnetz)</h3>
-      <label>
-        Server-URL
-        <input type="text" id="ollamaUrlInput" placeholder="http://192.168.1.50:11434" />
-      </label>
-      <label>
-        Modellname
-        <input type="text" id="ollamaModelInput" placeholder="llama3.2:3b" />
-      </label>
-    </div>
-
-    <!-- Freies Feld für eigene / andere OpenAI-kompatible API -->
-    <div class="section-box">
-      <h3 class="section-title">Eigene API (frei ausfüllbar)</h3>
-      <label>
-        Endpoint / Base-URL
-        <input type="text" id="customUrlInput" placeholder="URL eintragen..." />
-      </label>
-      <label>
-        API-Key (optional)
-        <input type="password" id="customKeyInput" placeholder="Key eintragen..." autocomplete="off" />
-      </label>
-      <label>
-        Modellname
-        <input type="text" id="customModelInput" placeholder="Modellname eintragen..." />
-      </label>
-    </div>
-
-    <!-- Verlauf & Verbindungstest -->
-    <div class="section-box">
-      <h3 class="section-title">Verlauf &amp; Verbindung</h3>
-      <label>
-        Kontext-Nachrichten pro Anfrage
-        <select id="contextLimitSelect">
-          <option value="10">Letzte 10 Nachrichten</option>
-          <option value="20">Letzte 20 Nachrichten</option>
-          <option value="40">Letzte 40 Nachrichten</option>
-          <option value="999">Kompletter Chat-Verlauf</option>
-        </select>
-      </label>
-      <div class="btn-row">
-        <button class="btn-secondary" id="testConnBtn">Aktive KI testen</button>
-      </div>
-      <div class="status-note" id="connStatusNote"></div>
-    </div>
   </div>
-  <div class="modal-footer">
-    <button class="btn-primary" id="saveAllSettingsBtn">Alles speichern</button>
-  </div>
-</section>
 
-<script>
-(() => {
-  const STORAGE_KEY = "sw_ki_zentrale_v1";
+  <script>
+    const STORAGE_KEY = "sw_ki_zentrale_v1";
 
-  const defaultData = () => {
-    const firstChatId = "chat_" + Date.now();
-    return {
+    const DEFAULT_STATE = {
       activeProvider: "gemini",
-      activePromptSlot: 0,
-      contextLimit: 20,
-      promptSlots: [
-        {
-          name: "Standard",
-          text: "Du bist ein hilfsbereiter, direkter Assistent. Antworte klar, praxisnah und per Du."
-        },
-        {
-          name: "App Inventor",
-          text: "Du hilfst bei MIT App Inventor. Erkläre Komponenten, Ereignisse, Blöcke und JSON-/Web-Aufrufe klar und nachvollziehbar."
-        },
-        {
-          name: "Python",
-          text: "Du hilfst bei Python-Skripten und Desktop-/Automatisierungstools. Gib sauberen, gut strukturierten Code und erkläre wichtige Schritte kurz."
-        },
-        {
-          name: "Werkstatt",
-          text: "Antworte kurz, pragmatisch und techniknah wie in einer Werkstatt – ohne unnötiges Füllwerk."
-        },
-        {
-          name: "Ideen & Text",
-          text: "Hilf beim Brainstorming, Strukturieren von Texten und schnellen Vergleichen mit klaren Stichpunkten."
-        }
-      ],
-      providers: {
-        gemini: {
-          apiKey: "",
-          model: "gemini-2.5-flash"
-        },
-        ollama: {
-          baseUrl: "http://localhost:11434",
-          model: "llama3.2:3b"
-        },
-        custom: {
-          baseUrl: "",
-          apiKey: "",
-          model: ""
-        }
+      activeSlot: 0,
+      autoSpeak: false,
+      tts: {
+        voiceURI: "",
+        rate: 1.0,
+        pitch: 1.0
       },
-      activeChatId: firstChatId,
-      chats: [
-        {
-          id: firstChatId,
-          title: "Neuer Chat",
-          messages: []
-        }
-      ]
+      gemini: {
+        apiKey: "",
+        model: "gemini-3.5-flash-lite"
+      },
+      ollama: {
+        baseUrl: "http://localhost:11434",
+        model: "llama3.2:3b"
+      },
+      custom: {
+        endpoint: "",
+        apiKey: "",
+        model: ""
+      },
+      slots: [
+        { name: "Standard", prompt: "Du bist ein hilfreicher, klarer Assistent. Antworte präzise auf Deutsch." },
+        { name: "Werkstatt", prompt: "Du bist ein erfahrener Elektronik-, Arduino- und CNC-Techniker. Erkläre praxisnah und sicherheitsbewusst." },
+        { name: "Kurz & knapp", prompt: "Antworte extrem kurz, direkt und ohne Ausschmückung in maximal 3 Sätzen." },
+        { name: "Erklärbär", prompt: "Erkläre komplexe Themen Schritt für Schritt verständlich mit alltagsnahen Beispielen." },
+        { name: "Frei 5", prompt: "" }
+      ],
+      messages: []
     };
-  };
 
-  let state = loadState();
-  let editingSlotIndex = state.activePromptSlot || 0;
-  let activeAbortController = null;
-  let isGenerating = false;
+    let state = loadState();
+    let activeSpeakBtn = null;
+    let isSpeaking = false;
 
-  // DOM-Referenzen
-  const chatContainer = document.getElementById("chatContainer");
-  const promptInput = document.getElementById("promptInput");
-  const sendBtn = document.getElementById("sendBtn");
-  const micBtn = document.getElementById("micBtn");
-  const currentChatTitle = document.getElementById("currentChatTitle");
-  const quickPromptBtn = document.getElementById("quickPromptBtn");
-  const liveStatus = document.getElementById("liveStatus");
-  const backdrop = document.getElementById("backdrop");
-  const chatDrawer = document.getElementById("chatDrawer");
-  const chatList = document.getElementById("chatList");
-  const settingsModal = document.getElementById("settingsModal");
-  const connStatusNote = document.getElementById("connStatusNote");
-
-  function setLiveStatus(msg, isErr = false, autoHideMs = 0) {
-    if (!msg) {
-      liveStatus.textContent = "";
-      liveStatus.className = "live-status";
-      return;
-    }
-    liveStatus.textContent = msg;
-    liveStatus.className = "live-status visible" + (isErr ? " err" : "");
-    if (autoHideMs > 0) {
-      setTimeout(() => {
-        if (liveStatus.textContent === msg) setLiveStatus("");
-      }, autoHideMs);
-    }
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultData();
-      const parsed = JSON.parse(raw);
-      const base = defaultData();
-      const mergedCustom = {
-        ...base.providers.custom,
-        ...(parsed.providers?.custom || parsed.providers?.hermes || {})
-      };
-      return {
-        ...base,
-        ...parsed,
-        activeProvider: parsed.activeProvider === "hermes" ? "custom" : (parsed.activeProvider || "gemini"),
-        promptSlots: Array.isArray(parsed.promptSlots) && parsed.promptSlots.length === 5
-          ? parsed.promptSlots
-          : base.promptSlots,
-        providers: {
-          gemini: { ...base.providers.gemini, ...(parsed.providers?.gemini || {}) },
-          ollama: { ...base.providers.ollama, ...(parsed.providers?.ollama || {}) },
-          custom: mergedCustom
-        },
-        chats: Array.isArray(parsed.chats) && parsed.chats.length > 0
-          ? parsed.chats
-          : base.chats
-      };
-    } catch {
-      return defaultData();
-    }
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error("Speichern fehlgeschlagen:", e);
-    }
-  }
-
-  function getActiveChat() {
-    let chat = state.chats.find(c => c.id === state.activeChatId);
-    if (!chat) {
-      chat = state.chats[0];
-      state.activeChatId = chat.id;
-    }
-    return chat;
-  }
-
-  function getActivePromptSlot() {
-    return state.promptSlots[state.activePromptSlot] || state.promptSlots[0];
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function formatAssistantMarkdown(text) {
-    const parts = String(text).split("```");
-    let html = "";
-
-    parts.forEach((part, idx) => {
-      if (idx % 2 === 1) {
-        const lines = part.split("\n");
-        if (lines.length > 1 && /^[a-zA-Z0-9_-]+$/.test(lines[0].trim())) {
-          lines.shift();
-        }
-        const codeBody = escapeHtml(lines.join("\n").trim());
-        html += `<pre><code>${codeBody}</code></pre>`;
-      } else {
-        const blocks = part.split(/\n{2,}/);
-        blocks.forEach(block => {
-          const trimmed = block.trim();
-          if (!trimmed) return;
-          let formatted = escapeHtml(trimmed)
-            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-            .replace(/`([^`\n]+)`/g, "<code>$1</code>")
-            .replace(/\n/g, "<br>");
-          html += `<p>${formatted}</p>`;
-        });
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          tts: { ...DEFAULT_STATE.tts, ...(parsed.tts || {}) },
+          gemini: { ...DEFAULT_STATE.gemini, ...(parsed.gemini || {}) },
+          ollama: { ...DEFAULT_STATE.ollama, ...(parsed.ollama || {}) },
+          custom: { ...DEFAULT_STATE.custom, ...(parsed.custom || {}) },
+          slots: Array.isArray(parsed.slots) && parsed.slots.length === 5
+            ? parsed.slots
+            : structuredClone(DEFAULT_STATE.slots),
+          messages: Array.isArray(parsed.messages) ? parsed.messages : []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
       }
-    });
-
-    return html || `<p>${escapeHtml(text)}</p>`;
-  }
-
-  function renderHeaderAndBar() {
-    document.querySelectorAll(".provider-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.provider === state.activeProvider);
-    });
-
-    const chat = getActiveChat();
-    currentChatTitle.textContent = chat.title || "Neuer Chat";
-
-    const slot = getActivePromptSlot();
-    quickPromptBtn.textContent = `Prompt: ${slot.name || "Slot " + (state.activePromptSlot + 1)}`;
-  }
-
-  function renderChat() {
-    renderHeaderAndBar();
-    const chat = getActiveChat();
-    chatContainer.innerHTML = "";
-
-    if (!chat.messages || chat.messages.length === 0) {
-      const slot = getActivePromptSlot();
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.innerHTML = `
-        <h2>Bereit</h2>
-        <p>Aktive KI: <strong>${escapeHtml(state.activeProvider.toUpperCase())}</strong> · Prompt: <strong>${escapeHtml(slot.name)}</strong></p>
-        <p>Tippe unten eine Frage ein oder nutze das Mikrofon.</p>
-      `;
-      chatContainer.appendChild(empty);
-      return;
     }
 
-    chat.messages.forEach(msg => {
-      const wrapper = document.createElement("div");
-      const roleClass = msg.role === "user" ? "user" : (msg.isError ? "assistant error" : "assistant");
-      wrapper.className = `msg ${roleClass}`;
-
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      meta.textContent = msg.role === "user"
-        ? "Du"
-        : (msg.providerLabel || state.activeProvider.toUpperCase());
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      if (msg.role === "user" || msg.isError) {
-        bubble.textContent = msg.content;
-      } else {
-        bubble.innerHTML = formatAssistantMarkdown(msg.content);
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showStatus("Hinweis: Einstellungen konnten nicht im Browser gespeichert werden.");
       }
+    }
 
-      wrapper.appendChild(meta);
-      wrapper.appendChild(bubble);
-
-      if (msg.role === "assistant" && !msg.isError && msg.content) {
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "copy-btn";
-        copyBtn.textContent = "Kopieren";
-        copyBtn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(msg.content);
-            copyBtn.textContent = "Kopiert ✓";
-            setTimeout(() => { copyBtn.textContent = "Kopieren"; }, 1400);
-          } catch {
-            copyBtn.textContent = "Nicht möglich";
-          }
-        });
-        wrapper.appendChild(copyBtn);
+    function showStatus(msg) {
+      const bar = document.getElementById("statusBar");
+      if (!msg) {
+        bar.textContent = "";
+        bar.classList.remove("show");
+        return;
       }
+      bar.textContent = msg;
+      bar.classList.add("show");
+    }
 
-      chatContainer.appendChild(wrapper);
-    });
+    /* ---------- Sprachausgabe (TTS) ---------- */
+    function cleanTextForSpeech(text) {
+      return String(text || "")
+        .replace(/```[\s\S]*?```/g, " Codeblock ausgelassen. ")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/[#*_~>|]/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
 
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-  }
-
-  function renderChatList() {
-    chatList.innerHTML = "";
-    state.chats.forEach(chat => {
-      const item = document.createElement("div");
-      item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
-
-      const nameSpan = document.createElement("span");
-      nameSpan.className = "chat-item-name";
-      nameSpan.textContent = chat.title || "Chat";
-      nameSpan.addEventListener("click", () => {
-        state.activeChatId = chat.id;
-        saveState();
-        renderChat();
-        renderChatList();
-        closeOverlays();
-      });
-
-      const renameBtn = document.createElement("button");
-      renameBtn.className = "mini-btn";
-      renameBtn.textContent = "✎";
-      renameBtn.title = "Umbenennen";
-      renameBtn.addEventListener("click", e => {
-        e.stopPropagation();
-        const nextName = prompt("Neuer Chat-Name:", chat.title || "");
-        if (nextName !== null && nextName.trim()) {
-          chat.title = nextName.trim();
-          saveState();
-          renderChat();
-          renderChatList();
-        }
-      });
-
-      const delBtn = document.createElement("button");
-      delBtn.className = "mini-btn";
-      delBtn.textContent = "🗑";
-      delBtn.title = "Löschen";
-      delBtn.addEventListener("click", e => {
-        e.stopPropagation();
-        if (state.chats.length === 1) {
-          chat.title = "Neuer Chat";
-          chat.messages = [];
+    function splitIntoChunks(text, maxLen = 220) {
+      const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+      const chunks = [];
+      let current = "";
+      for (const s of sentences) {
+        const part = s.trim();
+        if (!part) continue;
+        if ((current + " " + part).trim().length <= maxLen) {
+          current = (current + " " + part).trim();
         } else {
-          state.chats = state.chats.filter(c => c.id !== chat.id);
-          if (state.activeChatId === chat.id) {
-            state.activeChatId = state.chats[0].id;
-          }
+          if (current) chunks.push(current);
+          current = part;
         }
-        saveState();
-        renderChat();
-        renderChatList();
-      });
-
-      item.appendChild(nameSpan);
-      item.appendChild(renameBtn);
-      item.appendChild(delBtn);
-      chatList.appendChild(item);
-    });
-  }
-
-  function closeOverlays() {
-    backdrop.classList.remove("open");
-    chatDrawer.classList.remove("open");
-    settingsModal.classList.remove("open");
-  }
-
-  function openDrawer() {
-    closeOverlays();
-    renderChatList();
-    backdrop.classList.add("open");
-    chatDrawer.classList.add("open");
-  }
-
-  function openSettings() {
-    closeOverlays();
-    editingSlotIndex = state.activePromptSlot || 0;
-    fillSettingsForm();
-    connStatusNote.textContent = "";
-    connStatusNote.className = "status-note";
-    backdrop.classList.add("open");
-    settingsModal.classList.add("open");
-  }
-
-  function fillSettingsForm() {
-    renderSlotTabs();
-    const slot = state.promptSlots[editingSlotIndex];
-    document.getElementById("slotNameInput").value = slot.name || "";
-    document.getElementById("slotTextInput").value = slot.text || "";
-
-    document.getElementById("geminiKeyInput").value = state.providers.gemini.apiKey || "";
-    document.getElementById("geminiModelInput").value = state.providers.gemini.model || "gemini-2.5-flash";
-
-    document.getElementById("ollamaUrlInput").value = state.providers.ollama.baseUrl || "http://localhost:11434";
-    document.getElementById("ollamaModelInput").value = state.providers.ollama.model || "llama3.2:3b";
-
-    document.getElementById("customUrlInput").value = state.providers.custom.baseUrl || "";
-    document.getElementById("customKeyInput").value = state.providers.custom.apiKey || "";
-    document.getElementById("customModelInput").value = state.providers.custom.model || "";
-
-    document.getElementById("contextLimitSelect").value = String(state.contextLimit || 20);
-  }
-
-  function renderSlotTabs() {
-    const tabsEl = document.getElementById("promptSlotTabs");
-    tabsEl.innerHTML = "";
-    state.promptSlots.forEach((slot, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "slot-tab" + (idx === editingSlotIndex ? " active" : "");
-      const mark = idx === state.activePromptSlot ? "● " : "";
-      btn.textContent = mark + (slot.name || `Slot ${idx + 1}`);
-      btn.addEventListener("click", () => {
-        state.promptSlots[editingSlotIndex].name = document.getElementById("slotNameInput").value.trim() || `Slot ${editingSlotIndex + 1}`;
-        state.promptSlots[editingSlotIndex].text = document.getElementById("slotTextInput").value;
-        editingSlotIndex = idx;
-        fillSettingsForm();
-      });
-      tabsEl.appendChild(btn);
-    });
-  }
-
-  function readProviderInputsFromModal() {
-    state.providers.gemini.apiKey = document.getElementById("geminiKeyInput").value.trim();
-    state.providers.gemini.model = document.getElementById("geminiModelInput").value.trim() || "gemini-2.5-flash";
-
-    state.providers.ollama.baseUrl = document.getElementById("ollamaUrlInput").value.trim().replace(/\/+$/, "");
-    state.providers.ollama.model = document.getElementById("ollamaModelInput").value.trim() || "llama3.2:3b";
-
-    state.providers.custom.baseUrl = document.getElementById("customUrlInput").value.trim().replace(/\/+$/, "");
-    state.providers.custom.apiKey = document.getElementById("customKeyInput").value.trim();
-    state.providers.custom.model = document.getElementById("customModelInput").value.trim();
-
-    state.contextLimit = parseInt(document.getElementById("contextLimitSelect").value, 10) || 20;
-  }
-
-  // KI-Anfragen
-  async function callGemini(historyMessages, systemPrompt, signal) {
-    const cfg = state.providers.gemini;
-    if (!cfg.apiKey) {
-      throw new Error("Kein Gemini-API-Key hinterlegt. Bitte unter Einstellungen (⚙️) eintragen.");
-    }
-    const model = cfg.model || "gemini-2.5-flash";
-    const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-
-    const contents = historyMessages.map(m => ({
-      role: m.role === "user" ? "user" : "model",
-      parts: [{ text: m.content }]
-    }));
-
-    const body = { contents };
-    if (systemPrompt && systemPrompt.trim()) {
-      body.systemInstruction = { parts: [{ text: systemPrompt.trim() }] };
-    }
-
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data?.error?.message || `Gemini HTTP-Fehler ${res.status}`);
-    }
-
-    const text = data?.candidates?.[0]?.content?.parts
-      ?.map(p => p.text || "")
-      .join("") || "";
-
-    if (!text) {
-      throw new Error("Leere Antwort von Gemini erhalten.");
-    }
-    return text.trim();
-  }
-
-  async function callOllama(historyMessages, systemPrompt, signal) {
-    const cfg = state.providers.ollama;
-    const baseUrl = (cfg.baseUrl || "http://localhost:11434").replace(/\/+$/, "");
-    const model = cfg.model || "llama3.2:3b";
-
-    const messages = [];
-    if (systemPrompt && systemPrompt.trim()) {
-      messages.push({ role: "system", content: systemPrompt.trim() });
-    }
-    historyMessages.forEach(m => {
-      messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.content });
-    });
-
-    const res = await fetch(`${baseUrl}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        messages,
-        stream: false
-      }),
-      signal
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data?.error || `Ollama HTTP-Fehler ${res.status}`);
-    }
-
-    const text = data?.message?.content || "";
-    if (!text) {
-      throw new Error("Leere Antwort von Ollama erhalten.");
-    }
-    return text.trim();
-  }
-
-  async function callCustomApi(historyMessages, systemPrompt, signal) {
-    const cfg = state.providers.custom;
-    if (!cfg.baseUrl) {
-      throw new Error("Keine Endpoint-URL für 'Eigene API' unter Einstellungen (⚙️) eingetragen.");
-    }
-    const baseUrl = cfg.baseUrl.replace(/\/+$/, "");
-    const endpoint = baseUrl.endsWith("/chat/completions")
-      ? baseUrl
-      : `${baseUrl}/chat/completions`;
-
-    const messages = [];
-    if (systemPrompt && systemPrompt.trim()) {
-      messages.push({ role: "system", content: systemPrompt.trim() });
-    }
-    historyMessages.forEach(m => {
-      messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.content });
-    });
-
-    const headers = { "Content-Type": "application/json" };
-    if (cfg.apiKey) {
-      headers["Authorization"] = `Bearer ${cfg.apiKey}`;
-    }
-
-    const payload = { messages };
-    if (cfg.model) {
-      payload.model = cfg.model;
-    }
-
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(payload),
-      signal
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data?.error?.message || `API HTTP-Fehler ${res.status}`);
-    }
-
-    const text = data?.choices?.[0]?.message?.content || "";
-    if (!text) {
-      throw new Error("Leere Antwort vom Endpoint erhalten.");
-    }
-    return text.trim();
-  }
-
-  async function generateReply(historyMessages, systemPrompt, signal) {
-    if (state.activeProvider === "gemini") {
-      return callGemini(historyMessages, systemPrompt, signal);
-    }
-    if (state.activeProvider === "ollama") {
-      return callOllama(historyMessages, systemPrompt, signal);
-    }
-    return callCustomApi(historyMessages, systemPrompt, signal);
-  }
-
-  function setGeneratingState(generating) {
-    isGenerating = generating;
-    if (generating) {
-      sendBtn.textContent = "■";
-      sendBtn.title = "Abbrechen";
-      sendBtn.classList.add("stop-mode");
-    } else {
-      sendBtn.textContent = "➤";
-      sendBtn.title = "Senden";
-      sendBtn.classList.remove("stop-mode");
-      activeAbortController = null;
-    }
-  }
-
-  async function handleSend() {
-    if (isGenerating) {
-      if (activeAbortController) {
-        activeAbortController.abort();
       }
-      return;
+      if (current) chunks.push(current);
+      return chunks;
     }
 
-    const text = promptInput.value.trim();
-    if (!text) return;
+    function populateVoices() {
+      const select = document.getElementById("ttsVoiceSelect");
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const currentVal = state.tts.voiceURI || "";
 
-    const chat = getActiveChat();
-    if (chat.messages.length === 0 && (!chat.title || chat.title === "Neuer Chat")) {
-      chat.title = text.slice(0, 28) + (text.length > 28 ? "…" : "");
+      select.innerHTML = '<option value="">Automatisch (Deutsch bevorzugt)</option>';
+      const sorted = [...voices].sort((a, b) => {
+        const aDe = a.lang.toLowerCase().startsWith("de") ? 0 : 1;
+        const bDe = b.lang.toLowerCase().startsWith("de") ? 0 : 1;
+        if (aDe !== bDe) return aDe - bDe;
+        return a.name.localeCompare(b.name);
+      });
+
+      sorted.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.voiceURI === currentVal) opt.selected = true;
+        select.appendChild(opt);
+      });
     }
 
-    chat.messages.push({
-      role: "user",
-      content: text,
-      ts: Date.now()
-    });
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
 
-    promptInput.value = "";
-    promptInput.style.height = "auto";
-    saveState();
-    renderChat();
+    function getSelectedVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (state.tts.voiceURI) {
+        const exact = voices.find(v => v.voiceURI === state.tts.voiceURI);
+        if (exact) return exact;
+      }
+      return voices.find(v => v.lang.toLowerCase().startsWith("de")) || null;
+    }
 
-    const limit = state.contextLimit || 20;
-    const contextSlice = chat.messages
-      .filter(m => !m.isError)
-      .slice(-limit);
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove("speaking");
+        activeSpeakBtn.textContent = "🔊 Vorlesen";
+        activeSpeakBtn = null;
+      }
+    }
 
-    const systemPrompt = getActivePromptSlot().text || "";
-    const providerSnapshot = state.activeProvider;
+    function speakText(rawText, btnEl = null) {
+      if (!("speechSynthesis" in window)) {
+        showStatus("Dieser Browser unterstützt keine Sprachausgabe (Text-to-Speech).");
+        return;
+      }
 
-    activeAbortController = new AbortController();
-    setGeneratingState(true);
+      if (btnEl && activeSpeakBtn === btnEl && isSpeaking) {
+        stopSpeaking();
+        return;
+      }
 
-    try {
-      const reply = await generateReply(contextSlice, systemPrompt, activeAbortController.signal);
-      chat.messages.push({
-        role: "assistant",
-        content: reply,
-        providerLabel: providerSnapshot.toUpperCase(),
-        ts: Date.now()
+      stopSpeaking();
+
+      const cleaned = cleanTextForSpeech(rawText);
+      if (!cleaned) return;
+
+      const chunks = splitIntoChunks(cleaned);
+      const voice = getSelectedVoice();
+      isSpeaking = true;
+
+      if (btnEl) {
+        activeSpeakBtn = btnEl;
+        btnEl.classList.add("speaking");
+        btnEl.textContent = "⏹ Stopp";
+      }
+
+      let idx = 0;
+      function speakNext() {
+        if (!isSpeaking || idx >= chunks.length) {
+          stopSpeaking();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(chunks[idx]);
+        utter.lang = voice ? voice.lang : "de-DE";
+        if (voice) utter.voice = voice;
+        utter.rate = Number(state.tts.rate) || 1.0;
+        utter.pitch = Number(state.tts.pitch) || 1.0;
+
+        utter.onend = () => {
+          idx++;
+          speakNext();
+        };
+        utter.onerror = () => {
+          stopSpeaking();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      speakNext();
+    }
+
+    window.addEventListener("beforeunload", stopSpeaking);
+
+    /* ---------- UI Rendern ---------- */
+    function renderHeader() {
+      document.querySelectorAll(".prov-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.provider === state.activeProvider);
       });
-    } catch (err) {
-      const isAbort = err && err.name === "AbortError";
-      chat.messages.push({
-        role: "assistant",
-        content: isAbort
-          ? "Anfrage abgebrochen."
-          : `Fehler (${providerSnapshot.toUpperCase()}): ${err.message || err}`,
-        providerLabel: providerSnapshot.toUpperCase(),
-        isError: true,
-        ts: Date.now()
+
+      const autoBtn = document.getElementById("autoSpeakBtn");
+      autoBtn.classList.toggle("active", Boolean(state.autoSpeak));
+      autoBtn.textContent = state.autoSpeak ? "🔊 Auto" : "🔇 Auto";
+
+      const slotBar = document.getElementById("slotBar");
+      slotBar.innerHTML = "";
+      state.slots.forEach((slot, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn" + (idx === state.activeSlot ? " active" : "");
+        btn.textContent = `${idx + 1}: ${slot.name || "Slot " + (idx + 1)}`;
+        btn.onclick = () => {
+          state.activeSlot = idx;
+          saveState();
+          renderHeader();
+        };
+        slotBar.appendChild(btn);
       });
-    } finally {
-      setGeneratingState(false);
+    }
+
+    function renderMessages() {
+      const list = document.getElementById("chatList");
+      list.innerHTML = "";
+
+      if (state.messages.length === 0) {
+        const welcome = document.createElement("div");
+        welcome.className = "msg bot";
+        welcome.textContent = "Bereit. Wähle oben Gemini, Ollama oder Eigene API, hinterlege unter ⚙️ deinen Key und leg los.";
+        list.appendChild(welcome);
+        return;
+      }
+
+      state.messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "msg " + (m.role === "user" ? "user" : m.role === "error" ? "error" : "bot");
+        div.textContent = m.content;
+
+        if (m.role === "assistant") {
+          const footer = document.createElement("div");
+          footer.className = "msg-footer";
+
+          const meta = document.createElement("span");
+          meta.textContent = m.provider ? m.provider.toUpperCase() : "KI";
+
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "speak-btn";
+          speakBtn.textContent = "🔊 Vorlesen";
+          speakBtn.onclick = () => speakText(m.content, speakBtn);
+
+          footer.appendChild(meta);
+          footer.appendChild(speakBtn);
+          div.appendChild(footer);
+        }
+
+        list.appendChild(div);
+      });
+
+      list.scrollTop = list.scrollHeight;
+    }
+
+    /* ---------- API-Aufrufe ---------- */
+    async function callGemini(historyMessages, systemPrompt) {
+      const cfg = state.gemini;
+      if (!cfg.apiKey || !cfg.apiKey.trim()) {
+        throw new Error("Bitte unter ⚙️ zuerst deinen Gemini API-Key eintragen.");
+      }
+      const model = (cfg.model || "gemini-3.5-flash-lite").trim();
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(model) +
+        ":generateContent?key=" +
+        encodeURIComponent(cfg.apiKey.trim());
+
+      const contents = historyMessages.map(m => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.content }]
+      }));
+
+      const body = { contents };
+      if (systemPrompt && systemPrompt.trim()) {
+        body.systemInstruction = { parts: [{ text: systemPrompt.trim() }] };
+      }
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = data?.error?.message || `Gemini HTTP-Fehler ${res.status}`;
+        throw new Error(detail);
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (!text) throw new Error("Gemini hat eine leere Antwort geliefert.");
+      return text;
+    }
+
+    async function callOllama(historyMessages, systemPrompt) {
+      const cfg = state.ollama;
+      const base = (cfg.baseUrl || "").trim().replace(/\/+$/, "");
+      if (!base) throw new Error("Bitte unter ⚙️ die Ollama Basis-URL eintragen.");
+      const model = (cfg.model || "llama3.2:3b").trim();
+
+      const messages = [];
+      if (systemPrompt && systemPrompt.trim()) {
+        messages.push({ role: "system", content: systemPrompt.trim() });
+      }
+      historyMessages.forEach(m => {
+        messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.content });
+      });
+
+      const res = await fetch(base + "/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages, stream: false })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || `Ollama HTTP-Fehler ${res.status}`);
+      }
+      const text = data?.message?.content || "";
+      if (!text) throw new Error("Ollama hat eine leere Antwort geliefert.");
+      return text;
+    }
+
+    async function callCustomApi(historyMessages, systemPrompt) {
+      const cfg = state.custom;
+      const url = (cfg.endpoint || "").trim();
+      if (!url) throw new Error("Bitte unter ⚙️ die Endpoint-URL für Eigene API eintragen.");
+
+      const messages = [];
+      if (systemPrompt && systemPrompt.trim()) {
+        messages.push({ role: "system", content: systemPrompt.trim() });
+      }
+      historyMessages.forEach(m => {
+        messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.content });
+      });
+
+      const headers = { "Content-Type": "application/json" };
+      if (cfg.apiKey && cfg.apiKey.trim()) {
+        headers["Authorization"] = "Bearer " + cfg.apiKey.trim();
+      }
+
+      const body = { messages };
+      if (cfg.model && cfg.model.trim()) {
+        body.model = cfg.model.trim();
+      }
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = data?.error?.message || `Eigene API HTTP-Fehler ${res.status}`;
+        throw new Error(detail);
+      }
+      const text = data?.choices?.[0]?.message?.content || data?.response || "";
+      if (!text) throw new Error("Eigene API hat keine lesbare Antwort geliefert.");
+      return text;
+    }
+
+    async function queryActiveProvider(historyMessages, systemPrompt) {
+      if (state.activeProvider === "gemini") return callGemini(historyMessages, systemPrompt);
+      if (state.activeProvider === "ollama") return callOllama(historyMessages, systemPrompt);
+      return callCustomApi(historyMessages, systemPrompt);
+    }
+
+    /* ---------- Senden ---------- */
+    async function sendMessage() {
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      stopSpeaking();
+      showStatus("");
+      input.value = "";
+      input.style.height = "auto";
+
+      state.messages.push({ role: "user", content: text });
       saveState();
-      renderChat();
+      renderMessages();
+
+      const validHistory = state.messages.filter(m => m.role === "user" || m.role === "assistant");
+      const sysPrompt = state.slots[state.activeSlot]?.prompt || "";
+      const usedProvider = state.activeProvider;
+
+      try {
+        const reply = await queryActiveProvider(validHistory, sysPrompt);
+        state.messages.push({ role: "assistant", content: reply, provider: usedProvider });
+        saveState();
+        renderMessages();
+
+        if (state.autoSpeak) {
+          const speakButtons = document.querySelectorAll(".speak-btn");
+          const lastBtn = speakButtons[speakButtons.length - 1] || null;
+          speakText(reply, lastBtn);
+        }
+      } catch (err) {
+        state.messages.push({
+          role: "error",
+          content: `Fehler (${usedProvider.toUpperCase()}): ${err.message || err}`
+        });
+        saveState();
+        renderMessages();
+      }
     }
-  }
 
-  // Spracheingabe (Web Speech API) mit klarem Fehler-Feedback
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  let isListening = false;
+    /* ---------- Mikrofon (Spracheingabe) ---------- */
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
 
-  if (SpeechRecognition) {
-    try {
+    if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.lang = "de-DE";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
+      recognition.interimResults = true;
+      recognition.continuous = false;
 
       recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add("listening");
-        setLiveStatus("Mikrofon aktiv – bitte sprechen...", false, 0);
+        isRecording = true;
+        document.getElementById("micBtn").classList.add("mic-active");
+        showStatus("🎙️ Sprich jetzt...");
       };
 
-      recognition.onresult = event => {
-        const transcript = event.results?.[0]?.[0]?.transcript || "";
-        if (transcript) {
-          promptInput.value = promptInput.value
-            ? `${promptInput.value.trim()} ${transcript}`
-            : transcript;
-          promptInput.dispatchEvent(new Event("input"));
-          promptInput.focus();
-          setLiveStatus("Text übernommen.", false, 2000);
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
         }
+        document.getElementById("promptInput").value = transcript;
       };
 
-      recognition.onerror = event => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-        const code = event?.error || "unbekannt";
-        const hints = {
-          "not-allowed": "Mikrofon-Zugriff blockiert – bitte Browser-Berechtigung erlauben.",
-          "service-not-allowed": "Sprachdienst nicht erlaubt – oft nur über HTTPS oder Chrome verfügbar.",
-          "audio-capture": "Kein Mikrofon gefunden oder von einer anderen App belegt.",
-          "network": "Netzwerkfehler bei der Spracherkennung (Google-Sprachdienst erreichbar?).",
-          "no-speech": "Keine Sprache erkannt – noch einmal versuchen.",
-          "aborted": "Spracheingabe abgebrochen."
-        };
-        setLiveStatus(hints[code] || `Mikrofon-Fehler: ${code}`, true, 5000);
+      recognition.onerror = (event) => {
+        isRecording = false;
+        document.getElementById("micBtn").classList.remove("mic-active");
+        if (event.error === "not-allowed") {
+          showStatus("Mikrofon blockiert: Bitte über HTTPS (GitHub Pages) öffnen und Zugriff erlauben.");
+        } else {
+          showStatus("Mikrofon-Hinweis: " + event.error);
+        }
       };
 
       recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-        if (!liveStatus.classList.contains("err")) {
-          setLiveStatus("");
+        isRecording = false;
+        document.getElementById("micBtn").classList.remove("mic-active");
+        showStatus("");
+      };
+    }
+
+    document.getElementById("micBtn").onclick = () => {
+      if (!recognition) {
+        showStatus("Dieser Browser unterstützt keine Spracheingabe.");
+        return;
+      }
+      stopSpeaking();
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          showStatus("Mikrofon konnte nicht gestartet werden.");
+        }
+      }
+    };
+
+    /* ---------- Einstellungen ---------- */
+    function openSettings() {
+      populateVoices();
+      document.getElementById("ttsVoiceSelect").value = state.tts.voiceURI || "";
+      document.getElementById("ttsRate").value = state.tts.rate;
+      document.getElementById("ttsRateVal").textContent = Number(state.tts.rate).toFixed(2) + "×";
+      document.getElementById("ttsPitch").value = state.tts.pitch;
+      document.getElementById("ttsPitchVal").textContent = Number(state.tts.pitch).toFixed(2);
+
+      document.getElementById("geminiKey").value = state.gemini.apiKey;
+      document.getElementById("geminiModel").value = state.gemini.model;
+
+      document.getElementById("ollamaUrl").value = state.ollama.baseUrl;
+      document.getElementById("ollamaModel").value = state.ollama.model;
+
+      document.getElementById("customUrl").value = state.custom.endpoint;
+      document.getElementById("customKey").value = state.custom.apiKey;
+      document.getElementById("customModel").value = state.custom.model;
+
+      const editIdx = Number(document.getElementById("editSlotSelect").value) || 0;
+      document.getElementById("slotNameInput").value = state.slots[editIdx].name;
+      document.getElementById("slotPromptInput").value = state.slots[editIdx].prompt;
+
+      document.getElementById("testOutput").classList.remove("show");
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function applySettingsFromForm() {
+      state.tts.voiceURI = document.getElementById("ttsVoiceSelect").value;
+      state.tts.rate = parseFloat(document.getElementById("ttsRate").value) || 1.0;
+      state.tts.pitch = parseFloat(document.getElementById("ttsPitch").value) || 1.0;
+
+      state.gemini.apiKey = document.getElementById("geminiKey").value.trim();
+      state.gemini.model = document.getElementById("geminiModel").value.trim() || "gemini-3.5-flash-lite";
+
+      state.ollama.baseUrl = document.getElementById("ollamaUrl").value.trim();
+      state.ollama.model = document.getElementById("ollamaModel").value.trim();
+
+      state.custom.endpoint = document.getElementById("customUrl").value.trim();
+      state.custom.apiKey = document.getElementById("customKey").value.trim();
+      state.custom.model = document.getElementById("customModel").value.trim();
+
+      const editIdx = Number(document.getElementById("editSlotSelect").value) || 0;
+      state.slots[editIdx].name = document.getElementById("slotNameInput").value.trim() || `Slot ${editIdx + 1}`;
+      state.slots[editIdx].prompt = document.getElementById("slotPromptInput").value;
+
+      saveState();
+      renderHeader();
+    }
+
+    document.getElementById("editSlotSelect").onchange = (e) => {
+      const idx = Number(e.target.value) || 0;
+      document.getElementById("slotNameInput").value = state.slots[idx].name;
+      document.getElementById("slotPromptInput").value = state.slots[idx].prompt;
+    };
+
+    document.getElementById("ttsRate").oninput = (e) => {
+      document.getElementById("ttsRateVal").textContent = Number(e.target.value).toFixed(2) + "×";
+    };
+
+    document.getElementById("ttsPitch").oninput = (e) => {
+      document.getElementById("ttsPitchVal").textContent = Number(e.target.value).toFixed(2);
+    };
+
+    document.getElementById("testVoiceBtn").onclick = () => {
+      applySettingsFromForm();
+      speakText("Hallo Stefan, so klingt deine eingestellte Stimme in der KI-Zentrale.");
+    };
+
+    document.getElementById("resetVoiceBtn").onclick = () => {
+      state.tts = { voiceURI: "", rate: 1.0, pitch: 1.0 };
+      document.getElementById("ttsVoiceSelect").value = "";
+      document.getElementById("ttsRate").value = 1.0;
+      document.getElementById("ttsRateVal").textContent = "1.00×";
+      document.getElementById("ttsPitch").value = 1.0;
+      document.getElementById("ttsPitchVal").textContent = "1.00";
+      saveState();
+    };
+
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      applySettingsFromForm();
+      const out = document.getElementById("testOutput");
+      out.textContent = "✅ Einstellungen gespeichert.";
+      out.classList.add("show");
+    };
+
+    document.getElementById("testApiBtn").onclick = async () => {
+      applySettingsFromForm();
+      const out = document.getElementById("testOutput");
+      out.textContent = `⏳ Teste ${state.activeProvider.toUpperCase()}...`;
+      out.classList.add("show");
+      try {
+        const reply = await queryActiveProvider(
+          [{ role: "user", content: "Antworte nur mit: Verbindung OK" }],
+          ""
+        );
+        out.textContent = `✅ ${state.activeProvider.toUpperCase()}: ${reply}`;
+      } catch (err) {
+        out.textContent = `❌ ${state.activeProvider.toUpperCase()}: ${err.message || err}`;
+      }
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      applySettingsFromForm();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sw-ki-zentrale-backup.json";
+      a.click();
+    };
+
+    document.getElementById("importBtn").onclick = () => {
+      document.getElementById("importFile").click();
+    };
+
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          renderHeader();
+          renderMessages();
+          openSettings();
+          const out = document.getElementById("testOutput");
+          out.textContent = "✅ Backup erfolgreich importiert.";
+          out.classList.add("show");
+        } catch (err) {
+          alert("Ungültige Backup-Datei.");
         }
       };
-    } catch (e) {
-      recognition = null;
-    }
-  }
-
-  micBtn.addEventListener("click", () => {
-    if (!recognition) {
-      setLiveStatus("Spracheingabe wird in diesem Browser nicht unterstützt (auf Android meist Chrome nutzen).", true, 5000);
-      return;
-    }
-    if (isListening) {
-      recognition.stop();
-      return;
-    }
-    try {
-      setLiveStatus("");
-      recognition.start();
-    } catch (err) {
-      isListening = false;
-      micBtn.classList.remove("listening");
-      setLiveStatus("Konnte Mikrofon nicht starten: " + (err?.message || err), true, 5000);
-    }
-  });
-
-  // Event-Listener
-  sendBtn.addEventListener("click", handleSend);
-
-  promptInput.addEventListener("input", () => {
-    promptInput.style.height = "auto";
-    promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
-  });
-
-  promptInput.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  });
-
-  document.querySelectorAll(".provider-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.activeProvider = btn.dataset.provider;
-      saveState();
-      renderChat();
-    });
-  });
-
-  quickPromptBtn.addEventListener("click", () => {
-    state.activePromptSlot = (state.activePromptSlot + 1) % state.promptSlots.length;
-    saveState();
-    renderChat();
-  });
-
-  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
-  document.getElementById("openSettingsBtn").addEventListener("click", openSettings);
-  document.getElementById("closeSettingsBtn").addEventListener("click", closeOverlays);
-  backdrop.addEventListener("click", closeOverlays);
-
-  document.getElementById("newChatBtn").addEventListener("click", () => {
-    const newId = "chat_" + Date.now();
-    state.chats.unshift({
-      id: newId,
-      title: "Neuer Chat",
-      messages: []
-    });
-    state.activeChatId = newId;
-    saveState();
-    renderChat();
-    renderChatList();
-    closeOverlays();
-  });
-
-  document.getElementById("saveSlotBtn").addEventListener("click", () => {
-    const nameVal = document.getElementById("slotNameInput").value.trim() || `Slot ${editingSlotIndex + 1}`;
-    const textVal = document.getElementById("slotTextInput").value;
-    state.promptSlots[editingSlotIndex] = { name: nameVal, text: textVal };
-    state.activePromptSlot = editingSlotIndex;
-    saveState();
-    renderSlotTabs();
-    renderHeaderAndBar();
-    connStatusNote.textContent = `Slot "${nameVal}" gespeichert und aktiviert.`;
-    connStatusNote.className = "status-note ok";
-  });
-
-  document.getElementById("saveAllSettingsBtn").addEventListener("click", () => {
-    state.promptSlots[editingSlotIndex] = {
-      name: document.getElementById("slotNameInput").value.trim() || `Slot ${editingSlotIndex + 1}`,
-      text: document.getElementById("slotTextInput").value
+      reader.readAsText(file);
     };
-    readProviderInputsFromModal();
-    saveState();
-    renderChat();
-    closeOverlays();
-  });
 
-  document.getElementById("testConnBtn").addEventListener("click", async () => {
-    readProviderInputsFromModal();
-    saveState();
-    connStatusNote.textContent = "Teste Verbindung...";
-    connStatusNote.className = "status-note";
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 12000);
-    try {
-      const reply = await generateReply(
-        [{ role: "user", content: "Antworte nur mit: OK" }],
-        "Antworte extrem kurz.",
-        ctrl.signal
-      );
-      connStatusNote.textContent = `Verbindung OK: ${reply.slice(0, 80)}`;
-      connStatusNote.className = "status-note ok";
-    } catch (err) {
-      connStatusNote.textContent = `Fehlgeschlagen: ${err.message || err}`;
-      connStatusNote.className = "status-note err";
-    } finally {
-      clearTimeout(timer);
-    }
-  });
+    document.getElementById("clearChatBtn").onclick = () => {
+      stopSpeaking();
+      state.messages = [];
+      saveState();
+      renderMessages();
+      const out = document.getElementById("testOutput");
+      out.textContent = "🗑️ Chatverlauf gelöscht.";
+      out.classList.add("show");
+    };
 
-  function downloadFile(filename, content, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  document.getElementById("exportMdBtn").addEventListener("click", () => {
-    const chat = getActiveChat();
-    const lines = [`# ${chat.title || "Chat"}`, ""];
-    chat.messages.forEach(m => {
-      const who = m.role === "user" ? "**Du**" : `**${m.providerLabel || "KI"}**`;
-      lines.push(`${who}:\n\n${m.content}\n\n---\n`);
+    /* ---------- Event-Bindings ---------- */
+    document.querySelectorAll(".prov-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.activeProvider = btn.dataset.provider;
+        saveState();
+        renderHeader();
+      };
     });
-    const safeName = (chat.title || "chat").toLowerCase().replace(/[^a-z0-9-_]+/g, "_");
-    downloadFile(`${safeName}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
-  });
 
-  document.getElementById("exportJsonBtn").addEventListener("click", () => {
-    downloadFile(
-      `ki-zentrale-backup-${new Date().toISOString().slice(0, 10)}.json`,
-      JSON.stringify(state, null, 2),
-      "application/json;charset=utf-8"
-    );
-  });
+    document.getElementById("autoSpeakBtn").onclick = () => {
+      state.autoSpeak = !state.autoSpeak;
+      if (!state.autoSpeak) stopSpeaking();
+      saveState();
+      renderHeader();
+    };
 
-  const importFileInput = document.getElementById("importFileInput");
-  document.getElementById("importJsonBtn").addEventListener("click", () => {
-    importFileInput.click();
-  });
+    document.getElementById("stopSpeakBtn").onclick = stopSpeaking;
+    document.getElementById("openSettingsBtn").onclick = openSettings;
+    document.getElementById("closeSettingsBtn").onclick = () => {
+      document.getElementById("settingsModal").classList.remove("open");
+    };
 
-  importFileInput.addEventListener("change", async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const imported = JSON.parse(text);
-      if (!Array.isArray(imported.chats) || imported.chats.length === 0) {
-        throw new Error("Ungültige Backup-Datei.");
+    document.getElementById("sendBtn").onclick = sendMessage;
+    document.getElementById("promptInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
-      state = loadState();
-      renderChat();
-      renderChatList();
-      alert("Backup erfolgreich importiert.");
-    } catch (err) {
-      alert("Import fehlgeschlagen: " + (err.message || err));
-    } finally {
-      importFileInput.value = "";
-    }
-  });
+    });
 
-  // Start
-  renderChat();
-})();
-</script>
+    document.getElementById("promptInput").addEventListener("input", function () {
+      this.style.height = "auto";
+      this.style.height = Math.min(this.scrollHeight, 130) + "px";
+    });
+
+    /* Start */
+    renderHeader();
+    renderMessages();
+  </script>
 </body>
 </html>
