@@ -191,7 +191,7 @@
 
     .msg {
       max-width: 89%;
-      padding: 12px 14px;
+      padding: 12px 34px 12px 14px;
       border-radius: 16px;
       line-height: 1.5;
       word-wrap: break-word;
@@ -199,6 +199,37 @@
       position: relative;
       font-size: 1rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .msg.welcome-msg {
+      padding-right: 14px;
+    }
+
+    .msg-del-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 20, 29, 0.45);
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+
+    .msg-del-btn:hover,
+    .msg-del-btn:active {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: var(--danger);
+      color: #fecaca;
     }
 
     .msg.user {
@@ -241,6 +272,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 9px;
+      margin-right: -20px;
       padding-top: 7px;
       border-top: 1px solid rgba(255, 255, 255, 0.09);
       font-size: 0.78rem;
@@ -1233,21 +1265,39 @@
       }
     }
 
-    function renderMessages() {
+    function deleteSingleMessage(index) {
+      const list = document.getElementById("chatList");
+      const prevScrollTop = list.scrollTop;
+      stopSpeaking();
+      state.messages.splice(index, 1);
+      saveState();
+      renderMessages(false);
+      list.scrollTop = prevScrollTop;
+    }
+
+    function renderMessages(scrollToBottom = true) {
       const list = document.getElementById("chatList");
       list.innerHTML = "";
 
       if (state.messages.length === 0) {
         const welcome = document.createElement("div");
-        welcome.className = "msg bot";
+        welcome.className = "msg bot welcome-msg";
         welcome.textContent = " SW-Chatbot 👻    Hallo, kann ich dir helfen?";
         list.appendChild(welcome);
         return;
       }
 
-      state.messages.forEach(m => {
+      state.messages.forEach((m, index) => {
         const div = document.createElement("div");
         div.className = "msg " + (m.role === "user" ? "user" : m.role === "error" ? "error" : "bot");
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "msg-del-btn";
+        delBtn.title = "Diese Nachricht löschen";
+        delBtn.textContent = "✕";
+        delBtn.onclick = () => deleteSingleMessage(index);
+        div.appendChild(delBtn);
 
         if (m.imageDataUrl) {
           const img = document.createElement("img");
@@ -1295,7 +1345,9 @@
         list.appendChild(div);
       });
 
-      list.scrollTop = list.scrollHeight;
+      if (scrollToBottom) {
+        list.scrollTop = list.scrollHeight;
+      }
     }
 
     function saveCurrentChatWithName(title) {
@@ -1627,8 +1679,6 @@
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.lang = "de-DE";
-      // WICHTIG FÜR S9: Wir schalten Interim-Ergebnisse aus, 
-      // damit das S9 keine veränderten Fragmente ständig verdoppelt!
       recognition.interimResults = false; 
       recognition.continuous = true;
 
@@ -1646,11 +1696,9 @@
           const raw = (event.results[i][0].transcript || "").trim();
           if (!raw) continue;
 
-          // Jedes erkannte Wort/Segment in Einzelteile zerlegen
           const newWords = raw.split(/\s+/);
           
           for (const w of newWords) {
-            // Nur hinzufügen, wenn es sich nicht exakt mit dem vorherigen Wort deckt
             const lastW = accumulatedWords[accumulatedWords.length - 1] || "";
             const lastTwoW = accumulatedWords.length >= 2 ? accumulatedWords.slice(-2).join(" ") : "";
             
