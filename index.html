@@ -1619,8 +1619,6 @@
     let isRecording = false;
     let dictBaseText = "";
     let dictCommitted = "";
-    let lastSegment = "";
-    let lastSegmentTime = 0;
 
     function autoGrowTextarea(el) {
       el.style.height = "82px";
@@ -1639,8 +1637,6 @@
         const existing = input.value.trim();
         dictBaseText = existing ? existing + " " : "";
         dictCommitted = "";
-        lastSegment = "";
-        lastSegmentTime = 0;
         document.getElementById("micBtn").classList.add("mic-active");
         showStatus("🎙️ Sprich jetzt (Text wird angehängt)...");
       };
@@ -1652,14 +1648,21 @@
           if (!piece) continue;
 
           if (event.results[i].isFinal) {
-            const now = Date.now();
-            // FILTER GEGEN DOPPELTERKENNUNG AUF ÄLTEREN SAMSUNG-GERÄTEN (S9, A36 etc.)
-            if (piece === lastSegment && (now - lastSegmentTime) < 1500) {
-              continue;
+            // ULTRA-SICHERER DUPLIKATSCHUTZ FÜR ÄLTERE SAMSUNG-GERÄTE (S9 etc.)
+            // Prüfen, ob das genaue Stueck schon am Ende unseres Committed-Texts steht
+            const words = dictCommitted.split(/\s+/);
+            const lastWord = words[words.length - 1] || "";
+            const lastTwoWords = words.length >= 2 ? words.slice(-2).join(" ") : "";
+            
+            const isDuplicate = 
+              dictCommitted.endsWith(piece) || 
+              piece === lastWord || 
+              piece === lastTwoWords ||
+              (dictCommitted.length > 0 && dictCommitted.endsWith(" " + piece));
+
+            if (!isDuplicate) {
+              dictCommitted += (dictCommitted ? " " : "") + piece;
             }
-            lastSegment = piece;
-            lastSegmentTime = now;
-            dictCommitted += (dictCommitted ? " " : "") + piece;
           } else {
             interim += piece;
           }
