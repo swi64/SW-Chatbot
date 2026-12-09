@@ -1617,8 +1617,7 @@
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isRecording = false;
-    let dictBaseText = "";
-    let dictCommitted = "";
+    let accumulatedWords = [];
 
     function autoGrowTextarea(el) {
       el.style.height = "82px";
@@ -1628,48 +1627,41 @@
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.lang = "de-DE";
-      recognition.interimResults = true;
+      // WICHTIG FÜR S9: Wir schalten Interim-Ergebnisse aus, 
+      // damit das S9 keine veränderten Fragmente ständig verdoppelt!
+      recognition.interimResults = false; 
       recognition.continuous = true;
 
       recognition.onstart = () => {
         isRecording = true;
         const input = document.getElementById("promptInput");
         const existing = input.value.trim();
-        dictBaseText = existing ? existing + " " : "";
-        dictCommitted = "";
+        accumulatedWords = existing ? existing.split(/\s+/) : [];
         document.getElementById("micBtn").classList.add("mic-active");
         showStatus("🎙️ Sprich jetzt (Text wird angehängt)...");
       };
 
       recognition.onresult = (event) => {
-        let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          const piece = (event.results[i][0].transcript || "").trim();
-          if (!piece) continue;
+          const raw = (event.results[i][0].transcript || "").trim();
+          if (!raw) continue;
 
-          if (event.results[i].isFinal) {
-            // ULTRA-SICHERER DUPLIKATSCHUTZ FÜR ÄLTERE SAMSUNG-GERÄTE (S9 etc.)
-            // Prüfen, ob das genaue Stueck schon am Ende unseres Committed-Texts steht
-            const words = dictCommitted.split(/\s+/);
-            const lastWord = words[words.length - 1] || "";
-            const lastTwoWords = words.length >= 2 ? words.slice(-2).join(" ") : "";
+          // Jedes erkannte Wort/Segment in Einzelteile zerlegen
+          const newWords = raw.split(/\s+/);
+          
+          for (const w of newWords) {
+            // Nur hinzufügen, wenn es sich nicht exakt mit dem vorherigen Wort deckt
+            const lastW = accumulatedWords[accumulatedWords.length - 1] || "";
+            const lastTwoW = accumulatedWords.length >= 2 ? accumulatedWords.slice(-2).join(" ") : "";
             
-            const isDuplicate = 
-              dictCommitted.endsWith(piece) || 
-              piece === lastWord || 
-              piece === lastTwoWords ||
-              (dictCommitted.length > 0 && dictCommitted.endsWith(" " + piece));
-
-            if (!isDuplicate) {
-              dictCommitted += (dictCommitted ? " " : "") + piece;
+            if (w !== lastW && w !== lastTwoW && !lastTwoW.endsWith(w)) {
+              accumulatedWords.push(w);
             }
-          } else {
-            interim += piece;
           }
         }
+
         const input = document.getElementById("promptInput");
-        const combined = [dictBaseText, dictCommitted, interim].filter(Boolean).join(" ");
-        input.value = combined.replace(/\s{2,}/g, " ");
+        input.value = accumulatedWords.join(" ");
         autoGrowTextarea(input);
       };
 
