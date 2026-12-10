@@ -257,6 +257,7 @@
       background: #2c1418;
       border: 1px solid var(--danger);
       color: #fecaca;
+      padding-right: 14px;
     }
 
     .msg-img {
@@ -491,7 +492,6 @@
       50% { transform: scale(1.06); }
     }
 
-    /* Modals im absoluten Vordergrund durch höheren z-index */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -818,7 +818,7 @@
         <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
       </div>
 
-      <!-- Verbindungstest & Speicher (ganz oben platziert) -->
+      <!-- Verbindungstest & Speicher -->
       <div class="card">
         <h3>🛠️ Test & Verwaltung</h3>
         <div class="btn-row">
@@ -962,9 +962,9 @@
       slots: [
         { name: "Standard", prompt: "Du bist ein hilfreicher, klarer Assistent. Antworte präzise auf Deutsch." },
         { name: "Werkstatt", prompt: "Du bist ein erfahrener Elektronik-, Arduino- und CNC-Techniker. Erkläre praxisnah und sicherheitsbewusst." },
-        { name: "Kurz & knapp", prompt: "Antworte extrem kurz, direkt und ohne Ausschmückung." },
+        { name: "Kurz & knapp", prompt: "Antworte extrem kurz, direkt und ohne Ausschmückung in maximal 3 Sätzen." },
         { name: "Erklärbär", prompt: "Erkläre komplexe Themen Schritt für Schritt verständlich mit alltagsnahen Beispielen." },
-        { name: "Frei", prompt: "" }
+        { name: "Frei 5", prompt: "" }
       ],
       messages: [],
       savedChats: []
@@ -1300,6 +1300,53 @@
       list.scrollTop = prevScrollTop;
     }
 
+    async function retryLastMessage() {
+      // Finde und entferne den letzten Fehlereintrag, falls vorhanden
+      if (state.messages.length > 0 && state.messages[state.messages.length - 1].role === "error") {
+        state.messages.pop();
+      }
+      saveState();
+      renderMessages();
+
+      // Starte die Anfrage erneut (gleicher Ablauf wie sendMessage, nur ohne neuen User-Eintrag)
+      const validHistory = state.messages.filter(m => m.role === "user" || m.role === "assistant");
+      const sysPrompt = state.slots[state.activeSlot]?.prompt || "";
+      const usedProvider = state.activeProvider;
+
+      showStatus(`🔄 Wiederhole Anfrage (${usedProvider.toUpperCase()})...`);
+
+      try {
+        const reply = await queryWithAutoRetry(validHistory, sysPrompt);
+        showStatus("");
+        state.messages.push({ role: "assistant", content: reply, provider: usedProvider });
+        
+        if (activeChatId) {
+          const found = state.savedChats.find(c => c.id === activeChatId);
+          if (found) {
+            found.messages = structuredClone(state.messages);
+            found.date = new Date().toISOString();
+          }
+        }
+
+        saveState();
+        renderMessages();
+
+        if (state.autoSpeak) {
+          const speakButtons = document.querySelectorAll(".speak-btn");
+          const lastBtn = speakButtons[speakButtons.length - 1] || null;
+          speakText(reply, lastBtn);
+        }
+      } catch (err) {
+        showStatus("");
+        state.messages.push({
+          role: "error",
+          content: `Fehler (${usedProvider.toUpperCase()}): ${err.message || err}`
+        });
+        saveState();
+        renderMessages();
+      }
+    }
+
     function renderMessages(scrollToBottom = true) {
       const list = document.getElementById("chatList");
       list.innerHTML = "";
@@ -1362,6 +1409,28 @@
 
           actions.appendChild(copyBtn);
           actions.appendChild(speakBtn);
+          footer.appendChild(meta);
+          footer.appendChild(actions);
+          div.appendChild(footer);
+        }
+
+        if (m.role === "error") {
+          const footer = document.createElement("div");
+          footer.className = "msg-footer";
+
+          const meta = document.createElement("span");
+          meta.textContent = "FEHLER";
+
+          const actions = document.createElement("div");
+          actions.className = "msg-actions";
+
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "mini-btn";
+          retryBtn.textContent = "🔄 Wiederholen";
+          retryBtn.onclick = () => retryLastMessage();
+
+          actions.appendChild(retryBtn);
           footer.appendChild(meta);
           footer.appendChild(actions);
           div.appendChild(footer);
@@ -1458,7 +1527,6 @@
         delBtn.onclick = (e) => {
           e.stopPropagation();
           chatToDeleteId = chat.id;
-          // Speicher-Modal sofort schließen, damit das Sicherheits-Popup im Vordergrund ist
           document.getElementById("savedChatsModal").classList.remove("open");
           document.getElementById("deleteChatConfirmModal").classList.add("open");
         };
