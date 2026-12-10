@@ -761,6 +761,23 @@
     </div>
   </div>
 
+  <!-- Sicherheitsabfrage Modal: Chat wirklich löschen -->
+  <div id="deleteChatConfirmModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-head">
+        <h2>⚠️ Chat wirklich löschen?</h2>
+        <button id="closeDeleteModalBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <div style="font-size: 0.95rem; color: var(--text); line-height: 1.5;">
+        Möchtest du diesen gespeicherten Chat wirklich unwiderruflich löschen?
+      </div>
+      <div class="btn-row" style="justify-content: flex-end; margin-top: 10px;">
+        <button id="cancelDeleteModalBtn" class="btn" type="button">Abbrechen</button>
+        <button id="confirmDeleteModalBtn" class="btn danger" type="button">🗑️ Ja, löschen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Gespeicherte Chats verwalten Modal -->
   <div id="savedChatsModal" class="modal-backdrop">
     <div class="modal">
@@ -793,6 +810,22 @@
       <div class="modal-head">
         <h2>⚙️ SW-Chatbot Einstellungen</h2>
         <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <!-- Verbindungstest & Speicher (ganz oben platziert) -->
+      <div class="card">
+        <h3>🛠️ Test & Verwaltung</h3>
+        <div class="btn-row">
+          <button id="saveSettingsBtn" class="btn primary" type="button">💾 Alles speichern</button>
+          <button id="testApiBtn" class="btn" type="button">⚡ Aktive KI testen</button>
+        </div>
+        <div id="testOutput" class="test-output"></div>
+        <div class="btn-row">
+          <button id="exportBtn" class="btn" type="button">⬇️ Exportieren</button>
+          <button id="importBtn" class="btn" type="button">⬆️ Importieren</button>
+          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Aktiven Chat löschen</button>
+          <input id="importFile" type="file" accept=".json" style="display:none" />
+        </div>
       </div>
 
       <!-- Aktive KI & System-Prompt -->
@@ -891,22 +924,6 @@
           <input id="customModel" type="text" placeholder="gpt-4o-mini" />
         </label>
       </div>
-
-      <!-- Verbindungstest & Speicher -->
-      <div class="card">
-        <h3>🛠️ Test & Verwaltung</h3>
-        <div class="btn-row">
-          <button id="saveSettingsBtn" class="btn primary" type="button">💾 Alles speichern</button>
-          <button id="testApiBtn" class="btn" type="button">⚡ Aktive KI testen</button>
-        </div>
-        <div id="testOutput" class="test-output"></div>
-        <div class="btn-row">
-          <button id="exportBtn" class="btn" type="button">⬇️ Exportieren</button>
-          <button id="importBtn" class="btn" type="button">⬆️ Importieren</button>
-          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Aktiven Chat löschen</button>
-          <input id="importFile" type="file" accept=".json" style="display:none" />
-        </div>
-      </div>
     </div>
   </div>
 
@@ -951,6 +968,8 @@
     let activeSpeakBtn = null;
     let isSpeaking = false;
     let pendingImage = null;
+    let activeChatId = null; // Speichert ID des aktuell geladenen Chats
+    let chatToDeleteId = null; // ID des Chats der gelöscht werden soll
 
     function loadState() {
       try {
@@ -1355,8 +1374,23 @@
         showStatus("Der aktuelle Chat ist leer und kann nicht gespeichert werden.");
         return false;
       }
+      
       const chatTitle = (title || "").trim() || ("Chat vom " + new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }));
       
+      // Wenn activeChatId gesetzt ist und dieser Chat in savedChats existiert, überschreiben!
+      if (activeChatId) {
+        const existingIndex = state.savedChats.findIndex(c => c.id === activeChatId);
+        if (existingIndex !== -1) {
+          state.savedChats[existingIndex].title = chatTitle;
+          state.savedChats[existingIndex].date = new Date().toISOString();
+          state.savedChats[existingIndex].messages = structuredClone(state.messages);
+          saveState();
+          showStatus(`Chat „${chatTitle}“ aktualisiert & gespeichert!`);
+          return true;
+        }
+      }
+
+      // Ansonsten als neuen Chat hinzufügen
       const newSavedItem = {
         id: "chat_" + Date.now(),
         title: chatTitle,
@@ -1364,6 +1398,7 @@
         messages: structuredClone(state.messages)
       };
 
+      activeChatId = newSavedItem.id; // Aktive ID auf den neuen setzen
       state.savedChats.unshift(newSavedItem);
       saveState();
       showStatus(`Chat „${chatTitle}“ erfolgreich gespeichert!`);
@@ -1418,7 +1453,8 @@
         delBtn.textContent = "✕";
         delBtn.onclick = (e) => {
           e.stopPropagation();
-          deleteSavedChat(chat.id);
+          chatToDeleteId = chat.id;
+          document.getElementById("deleteChatConfirmModal").classList.add("open");
         };
 
         actions.appendChild(loadBtn);
@@ -1434,6 +1470,7 @@
       const found = state.savedChats.find(c => c.id === id);
       if (!found) return;
       stopSpeaking();
+      activeChatId = found.id; // Verknüpfung setzen
       state.messages = structuredClone(found.messages);
       saveState();
       renderMessages();
@@ -1443,6 +1480,9 @@
 
     function deleteSavedChat(id) {
       state.savedChats = state.savedChats.filter(c => c.id !== id);
+      if (activeChatId === id) {
+        activeChatId = null; // Verknüpfung lösen falls aktiver Chat gelöscht wurde
+      }
       saveState();
       renderSavedChatsList();
       showStatus("Gespeicherter Chat gelöscht.");
@@ -1636,6 +1676,16 @@
       clearPendingImage();
 
       state.messages.push(userMsg);
+      
+      // Falls dieser Chat bereits abgespeichert wurde, automatisch im Hintergrund aktualisieren:
+      if (activeChatId) {
+        const found = state.savedChats.find(c => c.id === activeChatId);
+        if (found) {
+          found.messages = structuredClone(state.messages);
+          found.date = new Date().toISOString();
+        }
+      }
+
       saveState();
       renderMessages();
 
@@ -1647,6 +1697,15 @@
         const reply = await queryWithAutoRetry(validHistory, sysPrompt);
         showStatus("");
         state.messages.push({ role: "assistant", content: reply, provider: usedProvider });
+        
+        if (activeChatId) {
+          const found = state.savedChats.find(c => c.id === activeChatId);
+          if (found) {
+            found.messages = structuredClone(state.messages);
+            found.date = new Date().toISOString();
+          }
+        }
+
         saveState();
         renderMessages();
 
@@ -1899,6 +1958,7 @@
 
     document.getElementById("clearChatBtn").onclick = () => {
       stopSpeaking();
+      activeChatId = null;
       state.messages = [];
       saveState();
       renderMessages();
@@ -1909,6 +1969,7 @@
 
     const newChatModal = document.getElementById("newChatModal");
     const savedChatsModal = document.getElementById("savedChatsModal");
+    const deleteChatConfirmModal = document.getElementById("deleteChatConfirmModal");
 
     document.getElementById("newChatBtn").onclick = () => {
       if (state.messages.length === 0) {
@@ -1929,6 +1990,7 @@
       const title = document.getElementById("quickSaveTitleInput").value;
       saveCurrentChatWithName(title);
       stopSpeaking();
+      activeChatId = null;
       state.messages = [];
       saveState();
       renderMessages();
@@ -1937,6 +1999,7 @@
 
     document.getElementById("confirmNewChatBtn").onclick = () => {
       stopSpeaking();
+      activeChatId = null;
       state.messages = [];
       saveState();
       renderMessages();
@@ -1944,8 +2007,32 @@
       showStatus("Neuer Chat gestartet.");
     };
 
+    // Event-Listener für Lösch-Sicherheitsabfrage
+    document.getElementById("closeDeleteModalBtn").onclick = () => {
+      deleteChatConfirmModal.classList.remove("open");
+      chatToDeleteId = null;
+    };
+    document.getElementById("cancelDeleteModalBtn").onclick = () => {
+      deleteChatConfirmModal.classList.remove("open");
+      chatToDeleteId = null;
+    };
+    document.getElementById("confirmDeleteModalBtn").onclick = () => {
+      if (chatToDeleteId) {
+        deleteSavedChat(chatToDeleteId);
+      }
+      deleteChatConfirmModal.classList.remove("open");
+      chatToDeleteId = null;
+    };
+
     document.getElementById("savedChatsModalBtn").onclick = () => {
-      document.getElementById("saveCurrentTitleInput").value = "";
+      // Wenn der aktive Chat bereits gespeichert ist, setze seinen Namen direkt in das Input-Feld zum leichten Überschreiben
+      const currentInputTitle = document.getElementById("saveCurrentTitleInput");
+      if (activeChatId) {
+        const found = state.savedChats.find(c => c.id === activeChatId);
+        currentInputTitle.value = found ? found.title : "";
+      } else {
+        currentInputTitle.value = "";
+      }
       renderSavedChatsList();
       savedChatsModal.classList.add("open");
     };
