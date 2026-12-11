@@ -476,7 +476,6 @@
       animation: pulse 1.1s infinite;
     }
 
-    /* Neu: Kompakter Stopp-Schalter unten links */
     .round-btn.global-stop-btn {
       width: 52px;
       height: 38px;
@@ -645,6 +644,16 @@
       gap: 8px;
     }
 
+    /* NEU: Flex-Einstellung für die Top-Buttons in Einstellungen, damit sie auch auf Smartphones nebeneinander bleiben */
+    .top-action-row {
+      display: flex;
+      gap: 8px;
+    }
+    .top-action-row .btn {
+      flex: 1;
+      white-space: nowrap;
+    }
+
     .btn {
       background: linear-gradient(180deg, #22324d 0%, var(--panel) 100%);
       color: var(--text);
@@ -783,6 +792,23 @@
     </footer>
   </div>
 
+  <!-- Sicherheitsabfrage Modal: Einzelne Nachricht löschen -->
+  <div id="deleteMsgConfirmModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-head">
+        <h2>⚠️ Nachricht löschen?</h2>
+        <button id="closeDeleteMsgModal" class="icon-btn" type="button">✕</button>
+      </div>
+      <div style="font-size: 0.95rem; color: var(--text); line-height: 1.5;">
+        Möchtest du diese Nachricht wirklich aus dem Chatverlauf löschen?
+      </div>
+      <div class="btn-row" style="justify-content: flex-end; margin-top: 10px;">
+        <button id="cancelDeleteMsgBtn" class="btn" type="button">Abbrechen</button>
+        <button id="confirmDeleteMsgBtn" class="btn danger" type="button">🗑️ Ja, löschen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Sicherheitsabfrage Modal: Neuer Chat -->
   <div id="newChatModal" class="modal-backdrop">
     <div class="modal" style="max-width: 440px;">
@@ -863,10 +889,10 @@
         <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
       </div>
 
-      <!-- Verbindungstest & Speicher -->
+      <!-- Verbindungstest & Speicher (Buttons jetzt garantiert nebeneinander) -->
       <div class="card">
         <h3>🛠️ Test & Verwaltung</h3>
-        <div class="btn-row">
+        <div class="top-action-row">
           <button id="saveSettingsBtn" class="btn primary" type="button">💾 Alles speichern</button>
           <button id="testApiBtn" class="btn" type="button">⚡ Aktive KI testen</button>
         </div>
@@ -1015,6 +1041,7 @@
     let pendingImage = null;
     let activeChatId = null; 
     let chatToDeleteId = null; 
+    let msgIndexToDelete = null;
 
     function loadState() {
       try {
@@ -1421,7 +1448,10 @@
         delBtn.className = "msg-del-btn";
         delBtn.title = "Diese Nachricht löschen";
         delBtn.textContent = "✕";
-        delBtn.onclick = () => deleteSingleMessage(index);
+        delBtn.onclick = () => {
+          msgIndexToDelete = index;
+          document.getElementById("deleteMsgConfirmModal").classList.add("open");
+        };
         div.appendChild(delBtn);
 
         if (m.imageDataUrl) {
@@ -2123,6 +2153,7 @@
     const newChatModal = document.getElementById("newChatModal");
     const savedChatsModal = document.getElementById("savedChatsModal");
     const deleteChatConfirmModal = document.getElementById("deleteChatConfirmModal");
+    const deleteMsgConfirmModal = document.getElementById("deleteMsgConfirmModal");
 
     document.getElementById("newChatBtn").onclick = () => {
       if (state.messages.length === 0) {
@@ -2158,6 +2189,22 @@
       renderMessages();
       newChatModal.classList.remove("open");
       showStatus("Neuer Chat gestartet.");
+    };
+
+    document.getElementById("closeDeleteMsgModal").onclick = () => {
+      deleteMsgConfirmModal.classList.remove("open");
+      msgIndexToDelete = null;
+    };
+    document.getElementById("cancelDeleteMsgBtn").onclick = () => {
+      deleteMsgConfirmModal.classList.remove("open");
+      msgIndexToDelete = null;
+    };
+    document.getElementById("confirmDeleteMsgBtn").onclick = () => {
+      if (msgIndexToDelete !== null) {
+        deleteSingleMessage(msgIndexToDelete);
+      }
+      deleteMsgConfirmModal.classList.remove("open");
+      msgIndexToDelete = null;
     };
 
     document.getElementById("closeDeleteModalBtn").onclick = () => {
