@@ -576,6 +576,27 @@
       border-color: var(--accent);
     }
 
+    /* NEU: Hervorgehobener System-Prompt Slot Auswahlschalter mit erzwungenem dunklen Hintergrund für Optionen */
+    select#slotSelect {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(37, 99, 235, 0.18) 100%);
+      border: 2px solid #38bdf8;
+      color: #e0f2fe;
+      font-weight: 700;
+      font-size: 1.02rem;
+      box-shadow: 0 3px 10px rgba(56, 189, 248, 0.2);
+    }
+    
+    select#slotSelect option {
+      background-color: #151e2e;
+      color: #f1f5f9;
+      padding: 8px;
+    }
+
+    select#slotSelect:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+    }
+
     textarea.cfg-area {
       min-height: 76px;
       resize: vertical;
@@ -798,7 +819,12 @@
           Chat-Name
           <input id="saveCurrentTitleInput" type="text" placeholder="z. B. Arduino Code Hilfe..." />
         </label>
-        <button id="saveCurrentChatBtn" class="btn primary" type="button">📥 Aktiven Chat speichern</button>
+        <div class="btn-row">
+          <button id="saveCurrentChatBtn" class="btn primary" type="button">📥 Aktiven Chat speichern</button>
+          <button id="exportSingleChatBtn" class="btn" type="button">⬇️ Aktiven Chat exportieren</button>
+          <button id="importSingleChatBtn" class="btn" type="button">⬆️ Chat importieren</button>
+          <input id="importChatFile" type="file" accept=".json" style="display:none" />
+        </div>
       </div>
 
       <div class="card">
@@ -824,14 +850,9 @@
         <div class="btn-row">
           <button id="saveSettingsBtn" class="btn primary" type="button">💾 Alles speichern</button>
           <button id="testApiBtn" class="btn" type="button">⚡ Aktive KI testen</button>
+          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Aktiven Chat löschen</button>
         </div>
         <div id="testOutput" class="test-output"></div>
-        <div class="btn-row">
-          <button id="exportBtn" class="btn" type="button">⬇️ Exportieren</button>
-          <button id="importBtn" class="btn" type="button">⬆️ Importieren</button>
-          <button id="clearChatBtn" class="btn danger" type="button">🗑️ Aktiven Chat löschen</button>
-          <input id="importFile" type="file" accept=".json" style="display:none" />
-        </div>
       </div>
 
       <!-- Aktive KI & System-Prompt -->
@@ -1017,7 +1038,7 @@
           state.messages = slimMessages;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err2) {
-          showStatus("Hinweis: Browser-Speicher ist voll. Bitte exportieren oder Chats bereinigen.");
+          showStatus("Hinweis: Browser-Speicher ist voll. Bitte Chats bereinigen.");
         }
       }
     }
@@ -1301,14 +1322,12 @@
     }
 
     async function retryLastMessage() {
-      // Finde und entferne den letzten Fehlereintrag, falls vorhanden
       if (state.messages.length > 0 && state.messages[state.messages.length - 1].role === "error") {
         state.messages.pop();
       }
       saveState();
       renderMessages();
 
-      // Starte die Anfrage erneut (gleicher Ablauf wie sendMessage, nur ohne neuen User-Eintrag)
       const validHistory = state.messages.filter(m => m.role === "user" || m.role === "assistant");
       const sysPrompt = state.slots[state.activeSlot]?.prompt || "";
       const usedProvider = state.activeProvider;
@@ -1994,36 +2013,78 @@
       }
     };
 
-    document.getElementById("exportBtn").onclick = () => {
-      applySettingsFromForm();
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    // EXKLUSIVER EXPORT NUR FÜR DEN AKTIVEN CHAT (keine sensiblen Daten)
+    document.getElementById("exportSingleChatBtn").onclick = () => {
+      if (state.messages.length === 0) {
+        showStatus("Der aktuelle Chat ist leer und kann nicht exportiert werden.");
+        return;
+      }
+      
+      const currentInputTitle = document.getElementById("saveCurrentTitleInput").value.trim();
+      let exportTitle = currentInputTitle;
+      
+      if (!exportTitle && activeChatId) {
+        const found = state.savedChats.find(c => c.id === activeChatId);
+        if (found) exportTitle = found.title;
+      }
+      if (!exportTitle) {
+        exportTitle = "Chat vom " + new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      const singleChatExport = {
+        title: exportTitle,
+        date: new Date().toISOString(),
+        messages: structuredClone(state.messages)
+      };
+
+      const blob = new Blob([JSON.stringify(singleChatExport, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "sw-chatbot-backup.json";
+      a.download = exportTitle.replace(/[^a-z0-9äöüß_-]/gi, "_").toLowerCase() + ".json";
       a.click();
+      showStatus(`Chat „${exportTitle}“ als Datei exportiert.`);
     };
 
-    document.getElementById("importBtn").onclick = () => {
-      document.getElementById("importFile").click();
+    // EXKLUSIVER IMPORT NUR FÜR EINZELNE CHATS
+    document.getElementById("importSingleChatBtn").onclick = () => {
+      document.getElementById("importChatFile").click();
     };
 
-    document.getElementById("importFile").onchange = (e) => {
+    document.getElementById("importChatFile").onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          state = loadState();
-          renderHeader();
+          
+          // Validierung: Prüfen ob es sich um einen gültigen Chat-Export handelt
+          if (!parsed || !Array.isArray(parsed.messages)) {
+            alert("Ungültiges Chat-Format. Die Datei enthält keine gültigen Chat-Nachrichten.");
+            return;
+          }
+
+          const importedChat = {
+            id: "chat_" + Date.now(),
+            title: (parsed.title || "").trim() || ("Importierter Chat " + new Date().toLocaleDateString("de-DE")),
+            date: parsed.date || new Date().toISOString(),
+            messages: parsed.messages
+          };
+
+          state.savedChats.unshift(importedChat);
+          
+          // Direkt als aktiven Chat laden
+          activeChatId = importedChat.id;
+          state.messages = structuredClone(importedChat.messages);
+          
+          saveState();
           renderMessages();
-          openSettings();
-          const out = document.getElementById("testOutput");
-          out.textContent = "✅ Backup erfolgreich importiert.";
-          out.classList.add("show");
+          renderSavedChatsList();
+          
+          document.getElementById("savedChatsModal").classList.remove("open");
+          showStatus(`Chat „${importedChat.title}“ erfolgreich importiert & geladen!`);
         } catch (err) {
-          alert("Ungültige Backup-Datei.");
+          alert("Fehler beim Lesen der JSON-Datei.");
         }
       };
       reader.readAsText(file);
