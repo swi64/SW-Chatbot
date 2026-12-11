@@ -48,6 +48,7 @@
       max-width: 920px;
       margin: 0 auto;
       background: var(--bg);
+      position: relative;
     }
 
     header {
@@ -94,16 +95,77 @@
       flex-shrink: 0;
     }
 
+    /* Klickbarer Badge oben rechts für System-Prompt-Schnellauswahl */
     .active-badge {
       font-size: 0.8rem;
-      color: var(--muted);
+      color: #bae6fd;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 3px 8px;
-      border-radius: 6px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(37, 99, 235, 0.22) 100%);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(56, 189, 248, 0.15);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .active-badge:active {
+      transform: scale(0.96);
+    }
+
+    /* Popup-Menü für Slot-Schnellauswahl */
+    .slot-popover {
+      display: none;
+      position: absolute;
+      top: 55px;
+      right: 12px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 999;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      width: 240px;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .slot-popover.open {
+      display: flex;
+    }
+    .slot-popover-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3px;
+    }
+    .slot-option-btn {
+      background: var(--panel-2);
       border: 1px solid var(--border);
+      color: var(--text);
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-option-btn:hover, .slot-option-btn:active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+    .slot-option-btn.selected {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #60a5fa;
     }
 
     .header-row-bottom {
@@ -644,7 +706,6 @@
       gap: 8px;
     }
 
-    /* NEU: Flex-Einstellung für die Top-Buttons in Einstellungen, damit sie auch auf Smartphones nebeneinander bleiben */
     .top-action-row {
       display: flex;
       gap: 8px;
@@ -754,8 +815,16 @@
         <div class="brand-wrap">
           <div class="brand"><span class="brand-dot"></span> 👻 SW-Chatbot</div>
         </div>
-        <div id="activeBadge" class="active-badge">Gemini · Standard</div>
+        <!-- Klickbarer Badge oben rechts -->
+        <div id="activeBadge" class="active-badge" title="System-Prompt Slot wechseln">Gemini · Standard</div>
       </div>
+
+      <!-- Popup Menü zur System-Prompt Auswahl -->
+      <div id="slotPopover" class="slot-popover">
+        <div class="slot-popover-title">🎯 System-Prompt wählen</div>
+        <div id="slotPopoverList" style="display: flex; flex-direction: column; gap: 4px;"></div>
+      </div>
+
       <div class="header-row-bottom">
         <button id="newChatBtn" class="icon-btn danger-action" type="button" title="Neuen Chat starten">👻 Neu</button>
         <button id="savedChatsModalBtn" class="icon-btn" type="button" title="Gespeicherte Chats verwalten">💾 Chats</button>
@@ -889,7 +958,7 @@
         <button id="closeSettingsBtn" class="icon-btn" type="button">✕</button>
       </div>
 
-      <!-- Verbindungstest & Speicher (Buttons jetzt garantiert nebeneinander) -->
+      <!-- Verbindungstest & Speicher -->
       <div class="card">
         <h3>🛠️ Test & Verwaltung</h3>
         <div class="top-action-row">
@@ -1340,8 +1409,49 @@
       document.getElementById("activeBadge").textContent = `${getProviderLabel(state.activeProvider)} · ${slotName}`;
     }
 
+    function renderSlotPopoverList() {
+      const container = document.getElementById("slotPopoverList");
+      container.innerHTML = "";
+      state.slots.forEach((slot, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-option-btn" + (idx === state.activeSlot ? " selected" : "");
+        btn.textContent = `${idx + 1}: ${slot.name || "Slot " + (idx + 1)}`;
+        btn.onclick = () => {
+          state.activeSlot = idx;
+          saveState();
+          renderHeader();
+          document.getElementById("slotPopover").classList.remove("open");
+          showStatus(`System-Prompt gewechselt: ${slot.name}`);
+          setTimeout(() => showStatus(""), 2000);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // Klick auf den Badge öffnet/schließt das Schnellmenü
+    document.getElementById("activeBadge").onclick = (e) => {
+      e.stopPropagation();
+      const popover = document.getElementById("slotPopover");
+      if (popover.classList.contains("open")) {
+        popover.classList.remove("open");
+      } else {
+        renderSlotPopoverList();
+        popover.classList.add("open");
+      }
+    };
+
+    // Klick außerhalb schließt das Popup wieder
+    document.addEventListener("click", () => {
+      document.getElementById("slotPopover").classList.remove("open");
+    });
+    document.getElementById("slotPopover").onclick = (e) => {
+      e.stopPropagation();
+    };
+
     function renderSlotDropdown() {
       const select = document.getElementById("slotSelect");
+      if (!select) return;
       select.innerHTML = "";
       state.slots.forEach((slot, idx) => {
         const opt = document.createElement("option");
