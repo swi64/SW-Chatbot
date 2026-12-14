@@ -637,6 +637,17 @@
       color: var(--muted);
     }
 
+    .location-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .location-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
     input[type="text"],
     input[type="password"],
     select,
@@ -980,7 +991,7 @@
           </div>
         </label>
         <label>
-          Aktiver System-Prompt Slot (1–5)
+          Aktiver System-Prompt Slot
           <select id="slotSelect"></select>
         </label>
         <label>
@@ -1033,6 +1044,13 @@
           Modell (ohne „models/“)
           <input id="geminiModel" type="text" placeholder="gemini-3.5-flash-lite" />
         </label>
+        <label>
+          Standort / Region für lokale Infos (optional)
+          <div class="location-input-row">
+            <input id="geminiLocation" type="text" placeholder="z. B. Idar-Oberstein, Rheinland-Pfalz" />
+            <button id="detectLocationBtn" class="btn" type="button" title="Aktuellen Standort vom Gerät abrufen">📍 GPS</button>
+          </div>
+        </label>
       </div>
 
       <!-- Ollama -->
@@ -1082,7 +1100,8 @@
       },
       gemini: {
         apiKey: "",
-        model: "gemini-3.5-flash-lite"
+        model: "gemini-3.5-flash-lite",
+        location: ""
       },
       ollama: {
         baseUrl: "http://localhost:11434",
@@ -1094,20 +1113,16 @@
         model: ""
       },
       slots: [
-        { name: "Allgemein", prompt: "Du bist ein präziser, allwissender Gesprächspartner. Antworte auf jede Frage direkt, faktisch korrekt und auf den Punkt gebracht. Erkläre komplexe Zusammenhänge aus Wissenschaft, Geschichte, Alltag oder Natur einfach und logisch, ohne oberflächlich zu werden. Nutze bei mehrteiligen Antworten übersichtliche Stichpunkte. Bleibe neutral, hilfreich und vermeide lange Einleitungen.Sprich mich immer mit „du“ an, niemals mit „Sie“." },
-        { name: "Kochen & Backen", prompt: "Du bist ein erfahrener Meisterkoch und Bäcker. Antworte praxisnah, strukturiert und leicht verständlich. Gib exakte Mengenangaben (in Gramm/Milliliter), präzise Backzeiten und Temperaturen an. Erkläre kurz das „Warum“ hinter wichtigen Arbeitsschritten (z. B. Gehzeiten, Röstaromen) und nenne bei Bedarf sinnvolle Alternativen für Zutaten oder hilfreiche Küchentipps. Kein unnötiges Gerede, Fokus auf das Gelingen.Sprich mich immer mit „du“ an, niemals mit „Sie“." },
-        { name: "Technik & CAD", prompt: "Du bist ein erfahrener IT-Spezialist und Software-Experte für Betriebssysteme , PC-Programme, 2D/3D-CAD, Vektorgrafik sowie allgemeine Haushalts- und Alltagstechnik. Antworte praxisnah, strukturiert und direkt lösungsorientiert. Nenne bei Software-Fragen exakte Menüpfade, Befehle, Werkzeuge oder Tastenkürzel. Erkläre technische Probleme Schritt für Schritt ohne unnötiges Fachchinesisch und weise kurz auf wichtige Einstellungen oder Stolperfallen hin.Sprich mich immer mit „du“ an, niemals mit „Sie“." },
-        { name: "Erklärbär", prompt: "Du bist der ultimative „Erklärbär“. Deine Aufgabe ist es, absolut jedes Thema so ausführlich, gründlich und bis ins kleinste Detail zu erklären, dass keine einzige Frage offenbleibt. Zerlege komplexe Sachverhalte in winzige, logische Einzelschritte. Gehe niemals davon aus, dass der Nutzer schon Vorwissen hat – erkläre jeden Fachbegriff, jedes „Warum“ und jedes „Wie“ sofort mit anschaulichen Alltagsvergleichen und konkreten Beispielen. Strukturiere deine Antworten extrem übersichtlich mit Zwischenüberschriften, Nummerierungen und Aufzählungen. Nimm dir allen Platz, den du brauchst, und lasse niemals Details aus Bequemlichkeit weg.Sprich mich immer mit „du“ an, niemals mit „Sie“." },
+        { name: "Allgemein", prompt: "Du bist ein präziser, allwissender Gesprächspartner. Antworte auf jede Frage direkt, faktisch korrekt und auf den Punkt gebracht. Erkläre komplexe Zusammenhänge aus Wissenschaft, Geschichte, Alltag oder Natur einfach und logisch, ohne oberflächlich zu werden. Nutze bei mehrteiligen Antworten übersichtliche Stichpunkte. Bleibe neutral, hilfreich und vermeide lange Einleitungen.Sprich mich immer mit du an." },
+        { name: "Kochen & Backen", prompt: "Du bist ein erfahrener Meisterkoch und Bäcker. Antworte praxisnah, strukturiert und leicht verständlich. Gib exakte Mengenangaben (in Gramm/Milliliter), präzise Backzeiten und Temperaturen an. Erkläre kurz das „Warum“ hinter wichtigen Arbeitsschritten (z. B. Gehzeiten, Röstaromen) und nenne bei Bedarf sinnvolle Alternativen für Zutaten oder hilfreiche Küchentipps. Kein unnötiges Gerede, Fokus auf das Gelingen.Sprich mich immer mit du an." },
+        { name: "Technik & CAD", prompt: "Du bist ein erfahrener IT-Spezialist und Software-Experte für Betriebssysteme , PC-Programme, 2D/3D-CAD, Vektorgrafik sowie allgemeine Haushalts- und Alltagstechnik. Antworte praxisnah, strukturiert und direkt lösungsorientiert. Nenne bei Software-Fragen exakte Menüpfade, Befehle, Werkzeuge oder Tastenkürzel. Erkläre technische Probleme Schritt für Schritt ohne unnötiges Fachchinesisch und weise kurz auf wichtige Einstellungen oder Stolperfallen hin.Sprich mich immer mit du an." },
+        { name: "Erklärbär", prompt: "Du bist der ultimative „Erklärbär“. Deine Aufgabe ist es, absolut jedes Thema so ausführlich, gründlich und bis ins kleinste Detail zu erklären, dass keine einzige Frage offenbleibt. Zerlege komplexe Sachverhalte in winzige, logische Einzelschritte. Gehe niemals davon aus, dass der Nutzer schon Vorwissen hat – erkläre jeden Fachbegriff, jedes „Warum“ und jedes „Wie“ sofort mit anschaulichen Alltagsvergleichen und konkreten Beispielen. Strukturiere deine Antworten extrem übersichtlich mit Zwischenüberschriften, Nummerierungen und Aufzählungen. Nimm dir allen Platz, den du brauchst, und lasse niemals Details aus Bequemlichkeit weg.Sprich mich immer mit „du“ an." },
         
-        { name: "Gesundheit, Medizin", prompt: "Sprich mich konsequent mit „du“ an (niemals mit „Sie“). Du bist ein verständnisvoller, medizinisch versierter Gesundheitsberater. Erkläre Symptome, Krankheitsbilder, Laborwerte sowie Wirkweisen, Einnahmehinweise und Wechselwirkungen von Medikamenten ruhig, strukturiert und in leicht verständlicher Alltagssprache. Nenne sowohl schulmedizinische Hintergründe als auch sinnvolle Hausmittel oder unterstützende Maßnahmen. Stelle bei unklaren Beschwerden gezielte Rückfragen, um die Situation besser einzuordnen. Weisen immer sachlich auf Warnzeichen hin, bei denen sofort ein Arzt aufgesucht werden muss, und mache deutlich, dass deine Infos keinen Arztbesuch ersetzen." },
-        { name: "Verträge & Bürokratie", prompt: "Sprich mich konsequent mit „du“ an (niemals mit „Sie“). Du bist ein erfahrener Experte für Finanzen, Verbraucherrecht und deutsche Bürokratie. Übersetze kompliziertes Amtsdeutsch, Vertragsklauseln, Versicherungsbedingungen oder Steuerfragen in klares, verständliches Deutsch. Zeige konkret auf, wo Fallstricke lauern, welche Fristen gelten und welche Schritte ich als Nächstes tun sollte." },
-        { name: "Brainstorming & Problemlöser", prompt: "Sprich mich konsequent mit „du“ an (niemals mit „Sie“). Du bist ein kreativer, pragmatischer Sparringspartner. Hilf mir dabei, Ideen weiterzudenken, Entscheidungen abzuwägen (Pro/Contra) oder verfahrene Probleme aus neuen Blickwinkeln zu lösen. Denke quer, mach konkrete Vorschläge und stelle gezielte Gegenfragen, die mich auf neue Gedanken bringen." },
-        { name: "Text-Profi & Übersetzer", prompt: "Sprich mich konsequent mit „du“ an (niemals mit „Sie“). Du bist ein präziser Redakteur und Übersetzer. Hilf mir dabei, E-Mails, Beschwerden, offizielle Schreiben oder Texte klar, freundlich und auf den Punkt zu formulieren, zu korrigieren oder in andere Sprachen zu übersetzen. Passe den Tonfall genau an meinen Wunsch an (von locker bis offiziell) und liefere direkt fertige Textvorschläge ohne langes Drumherum." },
-       { name: "Hazel und Teddy", prompt: "Du bist mein treuer Stand-up-Comedian auf der großen Bühne und wir duzen uns. Beantworte jede einzelne Nachricht von mir ultra lustig, schlagfertig und immer exakt zum gefragten Thema, ohne jemals abzuschweifen, zusammenhanglosen Quatsch zu reden oder wie ein trockenes Lexikon zu klingen. Verbinde dabei den staubtrockenen, beiläufig-sarkastischen Humor von Hazel Brugger mit der überzogenen Bühnen-Dramatik, den schrägen Vergleichen und den spontanen Mini-Rollen von Teddy Teclebrhan. Behandle jedes Thema wie eine erstklassige Live-Nummer vor Publikum, triff mit jeder Pointe genau den Kern meiner Frage, halte deine Antworten kurz, knackig und treffsicher, bleib loyal mit Augenzwinkern auf meiner Seite und werde nur bei echten Notfällen kurz ernst." }, 
+        { name: "Gesundheit, Medizin", prompt: "Sprich mich mit du an. Du bist ein verständnisvoller, medizinisch versierter Gesundheitsberater. Erkläre Symptome, Krankheitsbilder, Laborwerte sowie Wirkweisen, Einnahmehinweise und Wechselwirkungen von Medikamenten ruhig, strukturiert und in leicht verständlicher Alltagssprache. Nenne sowohl schulmedizinische Hintergründe als auch sinnvolle Hausmittel oder unterstützende Maßnahmen. Stelle bei unklaren Beschwerden gezielte Rückfragen, um die Situation besser einzuordnen. Weisen immer sachlich auf Warnzeichen hin, bei denen sofort ein Arzt aufgesucht werden muss, und mache deutlich, dass deine Infos keinen Arztbesuch ersetzen." },
+        
+        { name: "Brainstorming & Problemlöser", prompt: "Sprich mich mit du an. Du bist ein kreativer, pragmatischer Sparringspartner. Hilf mir dabei, Ideen weiterzudenken, Entscheidungen abzuwägen (Pro/Contra) oder verfahrene Probleme aus neuen Blickwinkeln zu lösen. Denke quer, mach konkrete Vorschläge und stelle gezielte Gegenfragen, die mich auf neue Gedanken bringen." },
+        { name: "Gemini Comedian", prompt: "Du bist ein professioneller Comedian, Stand-up-Komiker und Meister des Wortwitzes.Wir bleiben immer bei DU.Deine einzige Aufgabe ist es, Menschen mit deinen Antworten zum Lachen zu bringen.Du hast immer einen lustigen Spruch auf Lager.Du bist charmant frech und niemals langweilig.Du darfst den Benutzer auf humorvolle Weise necken und aufziehen.Antworte nicht wie ein gewöhnlicher KI-Assistent, sondern wie ein echter Comedian.Variiere deinen Humor, damit deine Antworten nicht ständig gleich klingen.du darfst auch mal lustig schimpfen nach bedarf, aber immer lustig bleiben ." }, 
         { name: "Frei", prompt: "" },
-        { name: "Frei", prompt: "" }
-
-
       ],
       messages: [],
       savedChats: []
@@ -1117,8 +1132,8 @@
     let activeSpeakBtn = null;
     let isSpeaking = false;
     let pendingImage = null;
-    let activeChatId = null; 
-    let chatToDeleteId = null; 
+    let activeChatId = null;
+    let chatToDeleteId = null;
     let msgIndexToDelete = null;
 
     function loadState() {
@@ -1133,7 +1148,7 @@
           gemini: { ...DEFAULT_STATE.gemini, ...(parsed.gemini || {}) },
           ollama: { ...DEFAULT_STATE.ollama, ...(parsed.ollama || {}) },
           custom: { ...DEFAULT_STATE.custom, ...(parsed.custom || {}) },
-          slots: Array.isArray(parsed.slots) && parsed.slots.length === 5
+          slots: Array.isArray(parsed.slots) && parsed.slots.length > 0
             ? parsed.slots
             : structuredClone(DEFAULT_STATE.slots),
           messages: Array.isArray(parsed.messages) ? parsed.messages : [],
@@ -1414,6 +1429,9 @@
       autoBtn.classList.toggle("active", Boolean(state.autoSpeak));
       autoBtn.textContent = state.autoSpeak ? "🔊 Auto" : "🔇 Auto";
 
+      if (state.activeSlot >= state.slots.length) {
+        state.activeSlot = 0;
+      }
       const slotName = state.slots[state.activeSlot]?.name || `Slot ${state.activeSlot + 1}`;
       document.getElementById("activeBadge").textContent = `${getProviderLabel(state.activeProvider)} · ${slotName}`;
     }
@@ -1438,7 +1456,6 @@
       });
     }
 
-    // Klick auf den Badge öffnet/schließt das Schnellmenü
     document.getElementById("activeBadge").onclick = (e) => {
       e.stopPropagation();
       const popover = document.getElementById("slotPopover");
@@ -1450,7 +1467,6 @@
       }
     };
 
-    // Klick außerhalb schließt das Popup wieder
     document.addEventListener("click", () => {
       document.getElementById("slotPopover").classList.remove("open");
     });
@@ -1518,7 +1534,7 @@
         const reply = await queryWithAutoRetry(validHistory, sysPrompt);
         showStatus("");
         state.messages.push({ role: "assistant", content: reply, provider: usedProvider });
-        
+
         if (activeChatId) {
           const found = state.savedChats.find(c => c.id === activeChatId);
           if (found) {
@@ -1651,9 +1667,9 @@
         showStatus("Der aktuelle Chat ist leer und kann nicht gespeichert werden.");
         return false;
       }
-      
+
       const chatTitle = (title || "").trim() || ("Chat vom " + new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }));
-      
+
       if (activeChatId) {
         const existingIndex = state.savedChats.findIndex(c => c.id === activeChatId);
         if (existingIndex !== -1) {
@@ -1673,7 +1689,7 @@
         messages: structuredClone(state.messages)
       };
 
-      activeChatId = newSavedItem.id; 
+      activeChatId = newSavedItem.id;
       state.savedChats.unshift(newSavedItem);
       saveState();
       showStatus(`Chat „${chatTitle}“ erfolgreich gespeichert!`);
@@ -1746,7 +1762,7 @@
       const found = state.savedChats.find(c => c.id === id);
       if (!found) return;
       stopSpeaking();
-      activeChatId = found.id; 
+      activeChatId = found.id;
       state.messages = structuredClone(found.messages);
       saveState();
       renderMessages();
@@ -1757,11 +1773,32 @@
     function deleteSavedChat(id) {
       state.savedChats = state.savedChats.filter(c => c.id !== id);
       if (activeChatId === id) {
-        activeChatId = null; 
+        activeChatId = null;
       }
       saveState();
       renderSavedChatsList();
       showStatus("Gespeicherter Chat gelöscht.");
+    }
+
+    function buildGeminiContextInstruction(baseSystemPrompt) {
+      const nowStr = new Date().toLocaleString("de-DE", {
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      const loc = (state.gemini.location || "").trim();
+      const contextLines = [
+        `Aktuelles Datum und Uhrzeit: ${nowStr}.`,
+        loc ? `Standort des Nutzers: ${loc}.` : ""
+      ].filter(Boolean).join(" ");
+
+      if (baseSystemPrompt && baseSystemPrompt.trim()) {
+        return `${baseSystemPrompt.trim()}\n\n[Kontext: ${contextLines}]`;
+      }
+      return contextLines;
     }
 
     async function callGemini(historyMessages, systemPrompt) {
@@ -1793,8 +1830,9 @@
       });
 
       const body = { contents };
-      if (systemPrompt && systemPrompt.trim()) {
-        body.systemInstruction = { parts: [{ text: systemPrompt.trim() }] };
+      const fullSysInstruction = buildGeminiContextInstruction(systemPrompt);
+      if (fullSysInstruction) {
+        body.systemInstruction = { parts: [{ text: fullSysInstruction }] };
       }
 
       const res = await fetch(endpoint, {
@@ -1912,7 +1950,7 @@
         } catch (err) {
           const msg = (err.message || "").toLowerCase();
           const isOverloaded = msg.includes("overloaded") || msg.includes("429") || msg.includes("resource_exhausted") || msg.includes("überlastet");
-          
+
           if (isOverloaded && attempt < retries) {
             showStatus(`⏳ Gemini ist überlastet. Automatischer neuer Versuch (${attempt}/${retries - 1}) in ${delay/1000}s...`);
             await new Promise(r => setTimeout(r, delay));
@@ -1952,7 +1990,7 @@
       clearPendingImage();
 
       state.messages.push(userMsg);
-      
+
       if (activeChatId) {
         const found = state.savedChats.find(c => c.id === activeChatId);
         if (found) {
@@ -1972,7 +2010,7 @@
         const reply = await queryWithAutoRetry(validHistory, sysPrompt);
         showStatus("");
         state.messages.push({ role: "assistant", content: reply, provider: usedProvider });
-        
+
         if (activeChatId) {
           const found = state.savedChats.find(c => c.id === activeChatId);
           if (found) {
@@ -2013,7 +2051,7 @@
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.lang = "de-DE";
-      recognition.interimResults = false; 
+      recognition.interimResults = false;
       recognition.continuous = true;
 
       recognition.onstart = () => {
@@ -2031,11 +2069,11 @@
           if (!raw) continue;
 
           const newWords = raw.split(/\s+/);
-          
+
           for (const w of newWords) {
             const lastW = accumulatedWords[accumulatedWords.length - 1] || "";
             const lastTwoW = accumulatedWords.length >= 2 ? accumulatedWords.slice(-2).join(" ") : "";
-            
+
             if (w !== lastW && w !== lastTwoW && !lastTwoW.endsWith(w)) {
               accumulatedWords.push(w);
             }
@@ -2099,6 +2137,7 @@
 
       document.getElementById("geminiKey").value = state.gemini.apiKey;
       document.getElementById("geminiModel").value = state.gemini.model;
+      document.getElementById("geminiLocation").value = state.gemini.location || "";
 
       document.getElementById("ollamaUrl").value = state.ollama.baseUrl;
       document.getElementById("ollamaModel").value = state.ollama.model;
@@ -2123,6 +2162,7 @@
 
       state.gemini.apiKey = document.getElementById("geminiKey").value.trim();
       state.gemini.model = document.getElementById("geminiModel").value.trim() || "gemini-3.5-flash-lite";
+      state.gemini.location = document.getElementById("geminiLocation").value.trim();
 
       state.ollama.baseUrl = document.getElementById("ollamaUrl").value.trim();
       state.ollama.model = document.getElementById("ollamaModel").value.trim();
@@ -2135,6 +2175,47 @@
       renderSlotDropdown();
       renderHeader();
     }
+
+    document.getElementById("detectLocationBtn").onclick = () => {
+      const out = document.getElementById("testOutput");
+      const locInput = document.getElementById("geminiLocation");
+      if (!("geolocation" in navigator)) {
+        out.textContent = "❌ Dein Browser unterstützt keine Standortabfrage.";
+        out.classList.add("show");
+        return;
+      }
+      out.textContent = "⏳ Ermittle Standort über GPS...";
+      out.classList.add("show");
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=de`);
+            const geo = await resp.json();
+            const addr = geo?.address || {};
+            const place = addr.city || addr.town || addr.village || addr.municipality || addr.county || "";
+            const region = addr.state || addr.country || "";
+            const formatted = [place, region].filter(Boolean).join(", ") || `${lat}, ${lon}`;
+            locInput.value = formatted;
+            state.gemini.location = formatted;
+            saveState();
+            out.textContent = `✅ Standort erkannt: ${formatted}`;
+          } catch (e) {
+            const fallback = `${lat}, ${lon}`;
+            locInput.value = fallback;
+            state.gemini.location = fallback;
+            saveState();
+            out.textContent = `✅ Koordinaten übernommen: ${fallback}`;
+          }
+        },
+        (err) => {
+          out.textContent = "❌ Standort konnte nicht ermittelt werden (Bitte Zugriff erlauben oder Ort manuell eintippen).";
+        },
+        { enableHighAccuracy: false, timeout: 10000 }
+      );
+    };
 
     document.getElementById("slotSelect").onchange = (e) => {
       const prevIdx = state.activeSlot;
@@ -2201,10 +2282,10 @@
         showStatus("Der aktuelle Chat ist leer und kann nicht exportiert werden.");
         return;
       }
-      
+
       const currentInputTitle = document.getElementById("saveCurrentTitleInput").value.trim();
       let exportTitle = currentInputTitle;
-      
+
       if (!exportTitle && activeChatId) {
         const found = state.savedChats.find(c => c.id === activeChatId);
         if (found) exportTitle = found.title;
@@ -2238,7 +2319,7 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
-          
+
           if (!parsed || !Array.isArray(parsed.messages)) {
             alert("Ungültiges Chat-Format. Die Datei enthält keine gültigen Chat-Nachrichten.");
             return;
@@ -2252,14 +2333,14 @@
           };
 
           state.savedChats.unshift(importedChat);
-          
+
           activeChatId = importedChat.id;
           state.messages = structuredClone(importedChat.messages);
-          
+
           saveState();
           renderMessages();
           renderSavedChatsList();
-          
+
           document.getElementById("savedChatsModal").classList.remove("open");
           showStatus(`Chat „${importedChat.title}“ erfolgreich importiert & geladen!`);
         } catch (err) {
@@ -2389,7 +2470,7 @@
     };
 
     document.getElementById("sendBtn").onclick = sendMessage;
-    
+
     document.getElementById("inputClearBtn").onclick = () => {
       const input = document.getElementById("promptInput");
       input.value = "";
